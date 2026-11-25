@@ -1,7 +1,7 @@
 {
   "name": "muradzha",
   "private": true,
-  "version": "1.15.2",
+  "version": "1.15.4",
   "type": "module",
   "scripts": {
     "test": "node tests/check.mjs && node --test tests/cache.test.mjs",

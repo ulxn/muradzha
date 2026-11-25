@@ -85,9 +85,11 @@ function fits(tokens,lo,hi,verseStart,verseEnd,maxLines){
  measure.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
  measure.direction='rtl';
  const visible=tokens.slice(lo,hi+1).map(u=>u.text).join(' ');
- const display=(lo>verseStart?'… ':'')+visible+(hi<verseEnd?' …':'')+(hi===verseEnd?' ۝':'');
+ const display=(lo>verseStart?'… ':'')+visible+(hi<verseEnd?' …':'');
+ // Reserve a full em for the CSS-drawn ayah badge (including the separator).
+ const badgeWidth=hi===verseEnd?parseFloat(style.fontSize)*1.16:0;
  const available=Math.max(160,(node.clientWidth||320)-8)*maxLines;
- return measure.measureText(display).width<=available;
+ return measure.measureText(display).width+badgeWidth<=available;
 }
 function visibleUnits(){
  const u=state.units[state.cursor];
@@ -119,7 +121,8 @@ function renderArabic({animate=false}={}){
   node.append(document.createTextNode(' '));
   const marker=document.createElement('span');marker.className='verse-number';marker.lang='ar';marker.dir='rtl';
   marker.setAttribute('aria-label',`End of verse ${verse}`);
-  marker.textContent='۝'+String(verse).replace(/\d/g,d=>String.fromCharCode(0x0660+Number(d)));
+  marker.textContent=String(verse).replace(/\d/g,d=>String.fromCharCode(0x0660+Number(d)));
+  marker.dataset.digits=String(verse).length;
   if(animate&&newTokens.length)marker.classList.add('enter-ellipsis');node.append(marker);
  }else{
   node.append(document.createTextNode(' '));

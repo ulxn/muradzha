@@ -31,7 +31,7 @@ for(const value of [
   'id="contextText" class="arabic-stage arabic" lang="ar" dir="rtl"',
   '>Translation</span>',
   'id="sourcesToggle"',
-  'МУРАДЖА • v1.15.2'
+  'МУРАДЖА • v1.15.4'
 ]) assert.ok(html.includes(value),`Missing expected markup: ${value}`);
 assert.ok(statSync('public/assets/meta/og-preview.jpg').size < 600_000);
 assert.ok(html.includes('QuranEnc · english_saheeh'));
@@ -44,9 +44,31 @@ assert.ok(js.includes('top.textContent=`68:${verse}`'));
 assert.ok(css.length < 36_000,`CSS too large (${css.length} bytes)`);
 assert.ok(!css.includes('data:font/ttf;base64,'),'Embedded font makes CSS unnecessarily heavy');
 assert.ok(!/url\(['"]?https?:\/\//.test(css),'External font/CSS URL forbidden');
+assert.ok(js.includes('marker.dataset.digits=String(verse).length'), 'Verse badge must support 1–3 digit numbers');
+assert.ok(js.includes('marker.textContent=String(verse).replace('), 'Verse badge must contain only Arabic-Indic digits');
+assert.ok(!js.includes('۝'), 'Do not rely on special end-of-ayah glyph shaping in system fonts');
+assert.ok(css.includes('.verse-number::before') && css.includes('.verse-number::after'),
+  'Verse badge frame must render independently of glyph support');
+assert.ok(css.includes('.verse-number[data-digits="3"]'), 'Long verse numbers must still fit inside badge');
 assert.ok(css.includes('direction:rtl;unicode-bidi:normal'));
-assert.ok(css.includes('font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic","Geeza Pro",serif;direction:rtl;unicode-bidi:normal;font-weight:400;font-synthesis:none'),'Arabic font needs normal weight without synthetic bold');
-assert.ok(html.includes('id="sourcesHeading">МУРАДЖА • v1.15.2</h2>'),'Source dialog must show current version');
+// The official Hafs importer prepends KFGQPC to the font stack. Both the
+// pre-import system-font stack and the post-import self-hosted font are valid.
+const arabicRule = css.match(/\.arabic\{([^}]*)\}/)?.[1] ?? '';
+assert.ok(arabicRule.includes('direction:rtl;unicode-bidi:normal') &&
+  arabicRule.includes('font-weight:400;font-synthesis:none'),
+  'Arabic reading surface must remain RTL with normal weight and no synthetic bold');
+if (css.includes('/assets/fonts/Hafs_20.woff2')) {
+  assert.ok(arabicRule.includes('font-family:"KFGQPC Hafs 20"'),
+    'Imported Hafs font must be first in the Arabic font stack');
+  assert.ok(css.includes('@font-face{font-family:"KFGQPC Hafs 20"'),
+    'Imported Hafs font needs a self-hosted @font-face rule');
+  assert.ok(existsSync('public/assets/fonts/Hafs_20.woff2'),
+    'Imported Hafs WOFF2 font file missing');
+} else {
+  assert.ok(arabicRule.includes('font-family:"Amiri Quran"'),
+    'Before import, use the system Arabic font stack');
+}
+assert.ok(html.includes('id="sourcesHeading">МУРАДЖА • v1.15.4</h2>'),'Source dialog must show current version');
 assert.ok(css.includes('enter-word'),'Existing entry animations must survive');
 assert.ok(css.includes('settings-in'),'Existing settings animation must survive');
 assert.ok(css.includes('.arabic-stage:not(.word-mode) .arabic-word{display:inline;white-space:normal'));
@@ -65,7 +87,7 @@ for (const icon of manifest.icons) {
     `PWA icon ${icon.src} was not reduced enough`);
 }
 const missing = read('404.html');
-assert.ok(missing.includes('МУРАДЖА • v1.15.2'));
+assert.ok(missing.includes('МУРАДЖА • v1.15.4'));
 assert.ok(missing.includes('A pause between pages.'));
 assert.ok(missing.includes('href="/"'), '404 must provide a safe return link');
 assert.ok(missing.includes('prefers-reduced-motion:reduce'), '404 animations must respect reduced motion');
@@ -78,7 +100,7 @@ assert.ok(themeHelper.includes('prefers-color-scheme: dark'));
 assert.ok(!themeHelper.includes('fetch('), '404 theme has no network dependency');
 
 const matchCache=sw.match(/const CACHE = '([^']+)';/);
-assert.match(matchCache[1],/^muradzha-shell-v1\.15\.2-[0-9a-f]{12}$/);
+assert.match(matchCache[1],/^muradzha-shell-v1\.15\.4-[0-9a-f]{12}$/);
 const raw=sw.match(/const PRECACHE = Object\.freeze\((\[[^;]+\])\);/);
 assert.ok(raw,'Missing generated revisions');
 const revisions=JSON.parse(raw[1]);
@@ -91,8 +113,8 @@ for (const [path,sha] of revisions) {
 }
 assert.ok(sw.includes('prior.revisions[path] === hash'),'Unchanged files must be reused from old caches');
 assert.ok(!sw.includes('cache.addAll'),'No full redeployment re-download of assets');
-assert.ok(sw.includes("const cached = await caches.match('/index.html')"),'Navigation should use cache-first');
-assert.ok(sw.includes("const cached = await caches.match(request)"),'Assets should use cache-first');
+assert.ok(sw.includes("const cached = await safeMatch('/index.html')"),'Navigation should use fault-tolerant cache-first');
+assert.ok(sw.includes("const cached = await safeMatch(request)"),'Assets should use fault-tolerant cache-first');
 assert.ok(!sw.includes('setInterval'),'No polling');
 assert.ok(!js.includes('fetch('),'Client app should have zero runtime API requests');
 assert.ok(js.includes('updateViaCache'), 'Service worker updates must remain supported');
@@ -102,6 +124,6 @@ for(const file of ['404.html','_headers','sw.js','manifest.webmanifest','favicon
 const headers=read('_headers');
 assert.ok(headers.includes('Cache-Control: public, max-age=0, must-revalidate'));
 assert.ok(headers.includes("img-src 'self' data:"));
-assert.equal(pkg.version,'1.15.2');
+assert.equal(pkg.version,'1.15.4');
 assert.equal(pkg.scripts['build:cache'],'node scripts/build-cache.mjs');
 console.log('PASS: metadata, Arabic and translations, UI animations, WebP, no external/CDN fonts, revisioned offline caching');

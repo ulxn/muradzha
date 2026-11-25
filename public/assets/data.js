@@ -1,59 +1,217 @@
-// Arabic text: project-bundled Surah 68 data. Planned canonical source for future full-Qur’an expansion: QuranEnc Hafs_20 package (KFGQPC Uthmanic Hafs font and matching text).
+// Arabic text: KFGQPC Uthmanic Hafs v20, QuranEnc Hafs_20.zip, Surah 68.
+// Source: https://quranenc.com/downloads/assets/Hafs_20.zip
+// Source SHA-256: ecec1701c36c9dfb488e3e710d3f759c06c7347559c2527e7b6721a2bebba387
 // English meanings and explanatory notes: QuranEnc english_saheeh, Noor International Center, v1.1.2.
 // For copyright and corrections see: https://quranenc.com/en/home/about/conditions
 export const VERSES = [
-  ["نۤ ۚوَالْقَلَمِ وَمَا يَسْطُرُوْنَۙ", "Nūn. By the pen and what they inscribe,"],
-  ["مَآ اَنْتَ بِنِعْمَةِ رَبِّكَ بِمَجْنُوْنٍ", "You are not, [O Muḥammad], by the favor of your Lord, a madman."],
-  ["وَاِنَّ لَكَ لَاَجْرًا غَيْرَ مَمْنُوْنٍۚ", "And indeed, for you is a reward uninterrupted."],
-  ["وَاِنَّكَ لَعَلٰى خُلُقٍ عَظِيْمٍ", "And indeed, you are of a great moral character."],
-  ["فَسَتُبْصِرُ وَيُبْصِرُوْنَۙ", "So you will see and they will see"],
-  ["بِاَيِّىكُمُ الْمَفْتُوْنُ", "Which of you is the afflicted [by a devil]."],
-  ["اِنَّ رَبَّكَ هُوَ اَعْلَمُ بِمَنْ ضَلَّ عَنْ سَبِيْلِهٖۖ وَهُوَ اَعْلَمُ بِالْمُهْتَدِيْنَ", "Indeed, your Lord is most knowing of who has gone astray from His way, and He is most knowing of the [rightly] guided."],
-  ["فَلَا تُطِعِ الْمُكَذِّبِيْنَ", "Then do not obey the deniers."],
-  ["وَدُّوْا لَوْ تُدْهِنُ فَيُدْهِنُوْنَۚ", "They wish that you would soften [in your position], so they would soften [toward you]."],
-  ["وَلَا تُطِعْ كُلَّ حَلَّافٍ مَّهِيْنٍۙ", "And do not obey every worthless habitual swearer"],
-  ["هَمَّازٍ مَّشَّاۤءٍۢ بِنَمِيْمٍۙ", "[And] scorner, going about with malicious gossip -"],
-  ["مَّنَّاعٍ لِّلْخَيْرِ مُعْتَدٍ اَثِيْمٍۙ", "A preventer of good, transgressing and sinful,"],
-  ["عُتُلٍّۢ بَعْدَ ذٰلِكَ زَنِيْمٍۙ", "Cruel, moreover, and an illegitimate pretender."],
-  ["اَنْ كَانَ ذَا مَالٍ وَّبَنِيْنَۗ", "Because he is a possessor of wealth and children,"],
-  ["اِذَا تُتْلٰى عَلَيْهِ اٰيٰتُنَا قَالَ اَسَاطِيْرُ الْاَوَّلِيْنَۗ", "When Our verses are recited to him, he says, \"Legends of the former peoples.\""],
-  ["سَنَسِمُهٗ عَلَى الْخُرْطُوْمِ", "We will brand him upon the snout."],
-  ["اِنَّا بَلَوْنٰهُمْ كَمَا بَلَوْنَآ اَصْحٰبَ الْجَنَّةِۚ اِذْ اَقْسَمُوْا لَيَصْرِمُنَّهَا مُصْبِحِيْنَۙ", "Indeed, We have tried them as We tried the companions of the garden, when they swore to cut its fruit in the [early] morning"],
-  ["وَلَا يَسْتَثْنُوْنَ", "Without making exception."],
-  ["فَطَافَ عَلَيْهَا طَاۤىِٕفٌ مِّنْ رَّبِّكَ وَهُمْ نَاۤىِٕمُوْنَ", "So there came upon it [i.e., the garden] an affliction from your Lord while they were asleep."],
-  ["فَاَصْبَحَتْ كَالصَّرِيْمِۙ", "And it became as though reaped."],
-  ["فَتَنَادَوْا مُصْبِحِيْنَۙ", "And they called one another at morning,"],
-  ["اَنِ اغْدُوْا عَلٰى حَرْثِكُمْ اِنْ كُنْتُمْ صٰرِمِيْنَ", "[Saying], \"Go early to your crop if you would cut the fruit.\""],
-  ["فَانْطَلَقُوْا وَهُمْ يَتَخَافَتُوْنَۙ", "So they set out, while lowering their voices,"],
-  ["اَنْ لَّا يَدْخُلَنَّهَا الْيَوْمَ عَلَيْكُمْ مِّسْكِيْنٌۙ", "[Saying], \"There will surely not enter it today upon you [any] poor person.\""],
-  ["وَّغَدَوْا عَلٰى حَرْدٍ قٰدِرِيْنَ", "And they went early in determination, [assuming themselves] able."],
-  ["فَلَمَّا رَاَوْهَا قَالُوْٓا اِنَّا لَضَاۤلُّوْنَۙ", "But when they saw it, they said, \"Indeed, we are lost;"],
-  ["بَلْ نَحْنُ مَحْرُوْمُوْنَ", "Rather, we have been deprived.\""],
-  ["قَالَ اَوْسَطُهُمْ اَلَمْ اَقُلْ لَّكُمْ لَوْلَا تُسَبِّحُوْنَ", "The most moderate of them said, \"Did I not say to you, 'Why do you not exalt [Allāh]?'\""],
-  ["قَالُوْا سُبْحٰنَ رَبِّنَآ اِنَّا كُنَّا ظٰلِمِيْنَ", "They said, \"Exalted is our Lord! Indeed, we were wrongdoers.\""],
-  ["فَاَقْبَلَ بَعْضُهُمْ عَلٰى بَعْضٍ يَّتَلَاوَمُوْنَ", "Then they approached one another, blaming each other."],
-  ["قَالُوْا يٰوَيْلَنَآ اِنَّا كُنَّا طٰغِيْنَ", "They said, \"O woe to us; indeed we were transgressors."],
-  ["عَسٰى رَبُّنَآ اَنْ يُّبْدِلَنَا خَيْرًا مِّنْهَآ اِنَّآ اِلٰى رَبِّنَا رٰغِبُوْنَ", "Perhaps our Lord will substitute for us [one] better than it. Indeed, we are toward our Lord desirous.\""],
-  ["كَذٰلِكَ الْعَذَابُۗ وَلَعَذَابُ الْاٰخِرَةِ اَكْبَرُۘ لَوْ كَانُوْا يَعْلَمُوْنَ ࣖ", "Such is the punishment [of this world]. And the punishment of the Hereafter is greater, if they only knew."],
-  ["اِنَّ لِلْمُتَّقِيْنَ عِنْدَ رَبِّهِمْ جَنّٰتِ النَّعِيْمِ", "Indeed, for the righteous with their Lord are the Gardens of Pleasure."],
-  ["اَفَنَجْعَلُ الْمُسْلِمِيْنَ كَالْمُجْرِمِيْنَۗ", "Then will We treat the Muslims like the criminals?"],
-  ["مَا لَكُمْۗ كَيْفَ تَحْكُمُوْنَۚ", "What is [the matter] with you? How do you judge?"],
-  ["اَمْ لَكُمْ كِتٰبٌ فِيْهِ تَدْرُسُوْنَۙ", "Or do you have a scripture in which you learn"],
-  ["اِنَّ لَكُمْ فِيْهِ لَمَا تَخَيَّرُوْنَۚ", "That indeed for you is whatever you choose?"],
-  ["اَمْ لَكُمْ اَيْمَانٌ عَلَيْنَا بَالِغَةٌ اِلٰى يَوْمِ الْقِيٰمَةِۙ اِنَّ لَكُمْ لَمَا تَحْكُمُوْنَۚ", "Or do you have oaths [binding] upon Us, extending until the Day of Resurrection, that indeed for you is whatever you judge?"],
-  ["سَلْهُمْ اَيُّهُمْ بِذٰلِكَ زَعِيْمٌۚ", "Ask them which of them, for that [claim], is responsible."],
-  ["اَمْ لَهُمْ شُرَكَاۤءُۚ فَلْيَأْتُوْا بِشُرَكَاۤىِٕهِمْ اِنْ كَانُوْا صٰدِقِيْنَ", "Or do they have partners? Then let them bring their partners, if they should be truthful."],
-  ["يَوْمَ يُكْشَفُ عَنْ سَاقٍ وَّيُدْعَوْنَ اِلَى السُّجُوْدِ فَلَا يَسْتَطِيْعُوْنَۙ", "The Day the shin will be uncovered and they are invited to prostration but they [i.e., the disbelievers] will not be able,"],
-  ["خَاشِعَةً اَبْصَارُهُمْ تَرْهَقُهُمْ ذِلَّةٌ ۗوَقَدْ كَانُوْا يُدْعَوْنَ اِلَى السُّجُوْدِ وَهُمْ سٰلِمُوْنَ", "Their eyes humbled, humiliation will cover them. And they used to be invited to prostration while they were sound."],
-  ["فَذَرْنِيْ وَمَنْ يُّكَذِّبُ بِهٰذَا الْحَدِيْثِۗ سَنَسْتَدْرِجُهُمْ مِّنْ حَيْثُ لَا يَعْلَمُوْنَۙ", "So leave Me, [O Muḥammad], with [the matter of] whoever denies this statement [i.e., the Qur’ān]. We will progressively lead them [to punishment] from where they do not know."],
-  ["وَاُمْلِيْ لَهُمْۗ اِنَّ كَيْدِيْ مَتِيْنٌ", "And I will give them time. Indeed, My plan is firm."],
-  ["اَمْ تَسْـَٔلُهُمْ اَجْرًا فَهُمْ مِّنْ مَّغْرَمٍ مُّثْقَلُوْنَۚ", "Or do you ask of them a payment, so they are by debt burdened down?"],
-  ["اَمْ عِنْدَهُمُ الْغَيْبُ فَهُمْ يَكْتُبُوْنَ", "Or have they [knowledge of] the unseen, so they write [it] down?"],
-  ["فَاصْبِرْ لِحُكْمِ رَبِّكَ وَلَا تَكُنْ كَصَاحِبِ الْحُوْتِۘ اِذْ نَادٰى وَهُوَ مَكْظُوْمٌۗ", "Then be patient for the decision of your Lord, [O Muḥammad], and be not like the companion of the fish [i.e., Jonah] when he called out while he was distressed."],
-  ["لَوْلَآ اَنْ تَدٰرَكَهٗ نِعْمَةٌ مِّنْ رَّبِّهٖ لَنُبِذَ بِالْعَرَاۤءِ وَهُوَ مَذْمُوْمٌ", "If not that a favor [i.e., mercy] from his Lord overtook him, he would have been thrown onto the naked shore while he was censured."],
-  ["فَاجْتَبٰىهُ رَبُّهٗ فَجَعَلَهٗ مِنَ الصّٰلِحِيْنَ", "And his Lord chose him and made him of the righteous."],
-  ["وَاِنْ يَّكَادُ الَّذِيْنَ كَفَرُوْا لَيُزْلِقُوْنَكَ بِاَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُوْلُوْنَ اِنَّهٗ لَمَجْنُوْنٌ ۘ", "And indeed, those who disbelieve would almost make you slip with their eyes [i.e., looks] when they hear the message, and they say, \"Indeed, he is mad.\""],
-  ["وَمَا هُوَ اِلَّا ذِكْرٌ لِّلْعٰلَمِيْنَ ࣖ", "But it is not except a reminder to the worlds."]
+  [
+    "نٓۚ وَٱلۡقَلَمِ وَمَا يَسۡطُرُونَ",
+    "Nūn. By the pen and what they inscribe,"
+  ],
+  [
+    "مَآ أَنتَ بِنِعۡمَةِ رَبِّكَ بِمَجۡنُونٖ",
+    "You are not, [O Muḥammad], by the favor of your Lord, a madman."
+  ],
+  [
+    "وَإِنَّ لَكَ لَأَجۡرًا غَيۡرَ مَمۡنُونٖ",
+    "And indeed, for you is a reward uninterrupted."
+  ],
+  [
+    "وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٖ",
+    "And indeed, you are of a great moral character."
+  ],
+  [
+    "فَسَتُبۡصِرُ وَيُبۡصِرُونَ",
+    "So you will see and they will see"
+  ],
+  [
+    "بِأَييِّكُمُ ٱلۡمَفۡتُونُ",
+    "Which of you is the afflicted [by a devil]."
+  ],
+  [
+    "إِنَّ رَبَّكَ هُوَ أَعۡلَمُ بِمَن ضَلَّ عَن سَبِيلِهِۦ وَهُوَ أَعۡلَمُ بِٱلۡمُهۡتَدِينَ",
+    "Indeed, your Lord is most knowing of who has gone astray from His way, and He is most knowing of the [rightly] guided."
+  ],
+  [
+    "فَلَا تُطِعِ ٱلۡمُكَذِّبِينَ",
+    "Then do not obey the deniers."
+  ],
+  [
+    "وَدُّواْ لَوۡ تُدۡهِنُ فَيُدۡهِنُونَ",
+    "They wish that you would soften [in your position], so they would soften [toward you]."
+  ],
+  [
+    "وَلَا تُطِعۡ كُلَّ حَلَّافٖ مَّهِينٍ",
+    "And do not obey every worthless habitual swearer"
+  ],
+  [
+    "هَمَّازٖ مَّشَّآءِۭ بِنَمِيمٖ",
+    "[And] scorner, going about with malicious gossip -"
+  ],
+  [
+    "مَّنَّاعٖ لِّلۡخَيۡرِ مُعۡتَدٍ أَثِيمٍ",
+    "A preventer of good, transgressing and sinful,"
+  ],
+  [
+    "عُتُلِّۭ بَعۡدَ ذَٰلِكَ زَنِيمٍ",
+    "Cruel, moreover, and an illegitimate pretender."
+  ],
+  [
+    "أَن كَانَ ذَا مَالٖ وَبَنِينَ",
+    "Because he is a possessor of wealth and children,"
+  ],
+  [
+    "إِذَا تُتۡلَىٰ عَلَيۡهِ ءَايَٰتُنَا قَالَ أَسَٰطِيرُ ٱلۡأَوَّلِينَ",
+    "When Our verses are recited to him, he says, \"Legends of the former peoples.\""
+  ],
+  [
+    "سَنَسِمُهُۥ عَلَى ٱلۡخُرۡطُومِ",
+    "We will brand him upon the snout."
+  ],
+  [
+    "إِنَّا بَلَوۡنَٰهُمۡ كَمَا بَلَوۡنَآ أَصۡحَٰبَ ٱلۡجَنَّةِ إِذۡ أَقۡسَمُواْ لَيَصۡرِمُنَّهَا مُصۡبِحِينَ",
+    "Indeed, We have tried them as We tried the companions of the garden, when they swore to cut its fruit in the [early] morning"
+  ],
+  [
+    "وَلَا يَسۡتَثۡنُونَ",
+    "Without making exception."
+  ],
+  [
+    "فَطَافَ عَلَيۡهَا طَآئِفٞ مِّن رَّبِّكَ وَهُمۡ نَآئِمُونَ",
+    "So there came upon it [i.e., the garden] an affliction from your Lord while they were asleep."
+  ],
+  [
+    "فَأَصۡبَحَتۡ كَٱلصَّرِيمِ",
+    "And it became as though reaped."
+  ],
+  [
+    "فَتَنَادَوۡاْ مُصۡبِحِينَ",
+    "And they called one another at morning,"
+  ],
+  [
+    "أَنِ ٱغۡدُواْ عَلَىٰ حَرۡثِكُمۡ إِن كُنتُمۡ صَٰرِمِينَ",
+    "[Saying], \"Go early to your crop if you would cut the fruit.\""
+  ],
+  [
+    "فَٱنطَلَقُواْ وَهُمۡ يَتَخَٰفَتُونَ",
+    "So they set out, while lowering their voices,"
+  ],
+  [
+    "أَن لَّا يَدۡخُلَنَّهَا ٱلۡيَوۡمَ عَلَيۡكُم مِّسۡكِينٞ",
+    "[Saying], \"There will surely not enter it today upon you [any] poor person.\""
+  ],
+  [
+    "وَغَدَوۡاْ عَلَىٰ حَرۡدٖ قَٰدِرِينَ",
+    "And they went early in determination, [assuming themselves] able."
+  ],
+  [
+    "فَلَمَّا رَأَوۡهَا قَالُوٓاْ إِنَّا لَضَآلُّونَ",
+    "But when they saw it, they said, \"Indeed, we are lost;"
+  ],
+  [
+    "بَلۡ نَحۡنُ مَحۡرُومُونَ",
+    "Rather, we have been deprived.\""
+  ],
+  [
+    "قَالَ أَوۡسَطُهُمۡ أَلَمۡ أَقُل لَّكُمۡ لَوۡلَا تُسَبِّحُونَ",
+    "The most moderate of them said, \"Did I not say to you, 'Why do you not exalt [Allāh]?'\""
+  ],
+  [
+    "قَالُواْ سُبۡحَٰنَ رَبِّنَآ إِنَّا كُنَّا ظَٰلِمِينَ",
+    "They said, \"Exalted is our Lord! Indeed, we were wrongdoers.\""
+  ],
+  [
+    "فَأَقۡبَلَ بَعۡضُهُمۡ عَلَىٰ بَعۡضٖ يَتَلَٰوَمُونَ",
+    "Then they approached one another, blaming each other."
+  ],
+  [
+    "قَالُواْ يَٰوَيۡلَنَآ إِنَّا كُنَّا طَٰغِينَ",
+    "They said, \"O woe to us; indeed we were transgressors."
+  ],
+  [
+    "عَسَىٰ رَبُّنَآ أَن يُبۡدِلَنَا خَيۡرٗا مِّنۡهَآ إِنَّآ إِلَىٰ رَبِّنَا رَٰغِبُونَ",
+    "Perhaps our Lord will substitute for us [one] better than it. Indeed, we are toward our Lord desirous.\""
+  ],
+  [
+    "كَذَٰلِكَ ٱلۡعَذَابُۖ وَلَعَذَابُ ٱلۡأٓخِرَةِ أَكۡبَرُۚ لَوۡ كَانُواْ يَعۡلَمُونَ",
+    "Such is the punishment [of this world]. And the punishment of the Hereafter is greater, if they only knew."
+  ],
+  [
+    "إِنَّ لِلۡمُتَّقِينَ عِندَ رَبِّهِمۡ جَنَّٰتِ ٱلنَّعِيمِ",
+    "Indeed, for the righteous with their Lord are the Gardens of Pleasure."
+  ],
+  [
+    "أَفَنَجۡعَلُ ٱلۡمُسۡلِمِينَ كَٱلۡمُجۡرِمِينَ",
+    "Then will We treat the Muslims like the criminals?"
+  ],
+  [
+    "مَا لَكُمۡ كَيۡفَ تَحۡكُمُونَ",
+    "What is [the matter] with you? How do you judge?"
+  ],
+  [
+    "أَمۡ لَكُمۡ كِتَٰبٞ فِيهِ تَدۡرُسُونَ",
+    "Or do you have a scripture in which you learn"
+  ],
+  [
+    "إِنَّ لَكُمۡ فِيهِ لَمَا تَخَيَّرُونَ",
+    "That indeed for you is whatever you choose?"
+  ],
+  [
+    "أَمۡ لَكُمۡ أَيۡمَٰنٌ عَلَيۡنَا بَٰلِغَةٌ إِلَىٰ يَوۡمِ ٱلۡقِيَٰمَةِ إِنَّ لَكُمۡ لَمَا تَحۡكُمُونَ",
+    "Or do you have oaths [binding] upon Us, extending until the Day of Resurrection, that indeed for you is whatever you judge?"
+  ],
+  [
+    "سَلۡهُمۡ أَيُّهُم بِذَٰلِكَ زَعِيمٌ",
+    "Ask them which of them, for that [claim], is responsible."
+  ],
+  [
+    "أَمۡ لَهُمۡ شُرَكَآءُ فَلۡيَأۡتُواْ بِشُرَكَآئِهِمۡ إِن كَانُواْ صَٰدِقِينَ",
+    "Or do they have partners? Then let them bring their partners, if they should be truthful."
+  ],
+  [
+    "يَوۡمَ يُكۡشَفُ عَن سَاقٖ وَيُدۡعَوۡنَ إِلَى ٱلسُّجُودِ فَلَا يَسۡتَطِيعُونَ",
+    "The Day the shin will be uncovered and they are invited to prostration but they [i.e., the disbelievers] will not be able,"
+  ],
+  [
+    "خَٰشِعَةً أَبۡصَٰرُهُمۡ تَرۡهَقُهُمۡ ذِلَّةٞۖ وَقَدۡ كَانُواْ يُدۡعَوۡنَ إِلَى ٱلسُّجُودِ وَهُمۡ سَٰلِمُونَ",
+    "Their eyes humbled, humiliation will cover them. And they used to be invited to prostration while they were sound."
+  ],
+  [
+    "فَذَرۡنِي وَمَن يُكَذِّبُ بِهَٰذَا ٱلۡحَدِيثِۖ سَنَسۡتَدۡرِجُهُم مِّنۡ حَيۡثُ لَا يَعۡلَمُونَ",
+    "So leave Me, [O Muḥammad], with [the matter of] whoever denies this statement [i.e., the Qur’ān]. We will progressively lead them [to punishment] from where they do not know."
+  ],
+  [
+    "وَأُمۡلِي لَهُمۡۚ إِنَّ كَيۡدِي مَتِينٌ",
+    "And I will give them time. Indeed, My plan is firm."
+  ],
+  [
+    "أَمۡ تَسۡـَٔلُهُمۡ أَجۡرٗا فَهُم مِّن مَّغۡرَمٖ مُّثۡقَلُونَ",
+    "Or do you ask of them a payment, so they are by debt burdened down?"
+  ],
+  [
+    "أَمۡ عِندَهُمُ ٱلۡغَيۡبُ فَهُمۡ يَكۡتُبُونَ",
+    "Or have they [knowledge of] the unseen, so they write [it] down?"
+  ],
+  [
+    "فَٱصۡبِرۡ لِحُكۡمِ رَبِّكَ وَلَا تَكُن كَصَاحِبِ ٱلۡحُوتِ إِذۡ نَادَىٰ وَهُوَ مَكۡظُومٞ",
+    "Then be patient for the decision of your Lord, [O Muḥammad], and be not like the companion of the fish [i.e., Jonah] when he called out while he was distressed."
+  ],
+  [
+    "لَّوۡلَآ أَن تَدَٰرَكَهُۥ نِعۡمَةٞ مِّن رَّبِّهِۦ لَنُبِذَ بِٱلۡعَرَآءِ وَهُوَ مَذۡمُومٞ",
+    "If not that a favor [i.e., mercy] from his Lord overtook him, he would have been thrown onto the naked shore while he was censured."
+  ],
+  [
+    "فَٱجۡتَبَٰهُ رَبُّهُۥ فَجَعَلَهُۥ مِنَ ٱلصَّٰلِحِينَ",
+    "And his Lord chose him and made him of the righteous."
+  ],
+  [
+    "وَإِن يَكَادُ ٱلَّذِينَ كَفَرُواْ لَيُزۡلِقُونَكَ بِأَبۡصَٰرِهِمۡ لَمَّا سَمِعُواْ ٱلذِّكۡرَ وَيَقُولُونَ إِنَّهُۥ لَمَجۡنُونٞ",
+    "And indeed, those who disbelieve would almost make you slip with their eyes [i.e., looks] when they hear the message, and they say, \"Indeed, he is mad.\""
+  ],
+  [
+    "وَمَا هُوَ إِلَّا ذِكۡرٞ لِّلۡعَٰلَمِينَ",
+    "But it is not except a reminder to the worlds."
+  ]
 ];
 
 

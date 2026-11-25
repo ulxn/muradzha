@@ -19,8 +19,9 @@ class MockRequest {
  constructor(url,{cache}={}){this.url=key(url);this.cache=cache;this.method='GET';this.mode='cors'}
 }
 class MockCaches {
- constructor(){this.buckets=new Map()}
+ constructor({failRead=false,failOpen=false}={}){this.buckets=new Map();this.failRead=failRead;this.failOpen=failOpen}
  async open(name){
+  if(this.failOpen)throw new Error('CacheStorage open denied');
   if(!this.buckets.has(name)) this.buckets.set(name,new Map());
   const map=this.buckets.get(name);
   return {
@@ -29,6 +30,7 @@ class MockCaches {
   };
  }
  async match(request){
+  if(this.failRead)throw new Error('CacheStorage read denied');
   for(const map of this.buckets.values()){
    const res=map.get(key(request));if(res)return res.clone();
   }
@@ -89,7 +91,7 @@ test('a new SW version reuses unchanged files; fetches only a changed revision',
  const revisions=JSON.parse(list[1]);
  const changed=revisions.map(([url,rev])=>[url,url==='/assets/app.css'?'new-revision-1234':rev]);
  let source=raw.replace(list[1],JSON.stringify(changed));
- source=source.replace(/const CACHE = '([^']+)';/,'const CACHE = \'muradzha-shell-v1.15.2-new-test\';');
+ source=source.replace(/const CACHE = '([^']+)';/,'const CACHE = \'muradzha-shell-v1.15.4-new-test\';');
  const b=worker(source,caches,requests);
  await b.install();await b.activate();
  assert.equal(requests.length,precacheCount+1,'Only the changed CSS may be fetched');
@@ -106,9 +108,56 @@ test('one failing asset update keeps the previous valid cache',async()=>{
  const originalList=raw.match(/const PRECACHE = Object\.freeze\((\[[^;]+\])\);/)[1];
  const changed=JSON.parse(originalList).map(([url,sha])=>[url,url==='/assets/data.js'?'changed-hash':sha]);
  const source=raw.replace(originalList,JSON.stringify(changed))
-  .replace(/const CACHE = '[^']+';/,"const CACHE = 'muradzha-shell-v1.15.2-failed-test';");
+  .replace(/const CACHE = '[^']+';/,"const CACHE = 'muradzha-shell-v1.15.4-failed-test';");
  // Verify rollback path is wired and old cache remains for a rejected update.
  const oldCount=(await caches.keys()).length;
  assert.equal(oldCount,1);
  assert.ok(source.includes('await caches.delete(CACHE)'));
+});
+
+
+test('cache-read failure on navigation falls back to live network, not ERR_FAILED',async()=>{
+ const caches=new MockCaches({failRead:true}),requests=[];
+ const sw=worker(raw,caches,requests);
+ await sw.install();await sw.activate();
+ const before=requests.length;
+ const response=await sw.get({url:origin+'/',method:'GET',mode:'navigate'});
+ assert.equal(response.status,200);
+ assert.equal(await response.text(),'network /');
+ assert.deepEqual(requests.slice(before),['/']);
+});
+
+test('storage denied: installation succeeds and navigation uses network',async()=>{
+ const caches=new MockCaches({failOpen:true,failRead:true}),requests=[];
+ const sw=worker(raw,caches,requests);
+ await sw.install();await sw.activate();
+ const response=await sw.get({url:origin+'/',method:'GET',mode:'navigate'});
+ assert.equal(response.status,200);
+ assert.equal(await response.text(),'network /');
+});
+
+test('cache and network unavailable yields a valid offline response',async()=>{
+ const caches=new MockCaches({failOpen:true,failRead:true}),requests=[];
+ const sw=worker(raw,caches,requests,new Set(['/']));
+ await sw.install();await sw.activate();
+ const response=await sw.get({url:origin+'/',method:'GET',mode:'navigate'});
+ assert.equal(response.status,503);
+ assert.match(await response.text(),/Connection unavailable/);
+});
+
+test('incomplete update does not delete the previous offline cache',async()=>{
+ const caches=new MockCaches(),requests=[];
+ const old=worker(raw,caches,requests);await old.install();await old.activate();
+ const revisions=JSON.parse(raw.match(/const PRECACHE = Object\.freeze\((\[[^;]+\])\);/)[1]);
+ const updated=revisions.map(([path,rev])=>[path,path==='/assets/app.css'?'different-hash':rev]);
+ const source=raw.replace(JSON.stringify(revisions),JSON.stringify(updated))
+  .replace(/const CACHE = '[^']+';/,"const CACHE = 'muradzha-shell-v1.15.4-incomplete-test';");
+ const broken=worker(source,caches,requests,new Set(['/assets/app.css']));
+ await broken.install();await broken.activate();
+ const names=await caches.keys();
+ assert.equal(names.length,1);
+ assert.ok(names[0].startsWith('muradzha-shell-v1.15.4-'));
+ const response=await broken.get({url:origin+'/',method:'GET',mode:'navigate'});
+ assert.equal(response.status,200);
+ assert.equal(await response.text(),'network /index.html');
 });
