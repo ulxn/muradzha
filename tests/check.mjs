@@ -13,5 +13,12 @@ assert.ok(html.includes('>Translation</span>'),'Translation label missing');
 assert.ok(js.includes('aria-label'),'Navigation accessibility labels missing');
 assert.ok(css.includes('Amiri Quran Offline'),'Embedded Arabic font missing');
 assert.ok(css.includes('enter-word'),'Partial-word animation missing');
+assert.ok(html.includes('<title>Al-Qalam • МУРАДЖА</title>'),'Document title must include the app brand');
+assert.ok(html.includes('<h1 class="site-title">Al-Qalam</h1>'),'Visible heading should contain only the surah title');
+assert.ok(html.includes('id="contextText" class="arabic-stage arabic" lang="ar" dir="rtl"'),'Arabic reading surface must explicitly be RTL');
+assert.ok(css.includes('direction:rtl;unicode-bidi:normal'),'Arabic tokens must retain RTL paragraph ordering');
+assert.ok(!css.includes('unicode-bidi:plaintext'),'Plaintext bidi handling reverses inline-block words');
+assert.match(css,/\.verse-number\{[^}]*position:relative;top:-\.34em/,'Ayah marker vertical alignment regression');
+
 assert.ok(existsSync('public/404.html')&&existsSync('public/_headers')&&existsSync('public/sw.js'),'Deployment essentials missing');
 console.log('PASS: 52 Arabic verses, 52 English meanings, footnotes, static structure and deployment files');

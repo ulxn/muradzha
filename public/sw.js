@@ -1,4 +1,4 @@
-const CACHE = 'muradzha-v1.11.0';
+const CACHE = 'muradzha-v1.11.1';
 const FILES = [
   "/",
   "/index.html",
