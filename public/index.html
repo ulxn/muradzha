@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f6f3">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="Private Al-Qalam murajaah. Word, phrase and verse recall in both directions.">
+<title>Al-Qalam • МУРАДЖА</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <h1 class="site-title">Al-Qalam <span class="middle-dot">•</span> МУРАДЖА</h1>
+    <nav class="top-actions" aria-label="Display and practice controls">
+      <button id="settingsToggle" class="icon-btn" type="button" aria-controls="settings" aria-expanded="false" aria-label="Open practice settings" title="Practice settings"><img class="icon-img" src="/assets/icons/settings.png" alt=""></button>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch theme" title="Switch theme"><img id="themeIconImg" class="icon-img" src="/assets/icons/moon.png" alt=""></button>
+    </nav>
+  </header>
+  <div id="settingsBackdrop" class="sheet-backdrop" hidden></div>
+  <section id="settings" class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
+    <div class="settings-head"><div class="settings-title" id="settingsHeading">Practice Settings</div><button id="settingsClose" class="icon-btn settings-close" type="button" aria-label="Close settings"><img class="icon-img" src="/assets/icons/close.png" alt=""></button></div>
+    <div class="settings-inner">
+      <div class="setting-block">
+        <div class="setting-title"><img class="icon-img" src="/assets/icons/layers.png" alt=""><span class="setting-label">Practice Mode</span></div>
+        <div class="segment" role="group" aria-label="Practice mode"><button type="button" data-mode="word">Word</button><button type="button" data-mode="phrase">Phrase</button><button type="button" data-mode="verse">Verse</button></div>
+        <p class="setting-help" id="modeHelp">Recall a complete verse at a time.</p>
+      </div>
+      <div class="setting-block">
+        <div class="setting-title"><img class="icon-img" src="/assets/icons/direction.png" alt=""><span class="setting-label">Direction</span></div>
+        <div class="segment" role="group" aria-label="Recall direction"><button type="button" data-dir="-1">Before</button><button type="button" data-dir="1">After</button></div>
+        <p class="setting-help" id="directionHelp">After: continue with the following text.</p>
+      </div>
+      <div class="setting-block">
+        <div class="setting-title"><img class="icon-img" src="/assets/icons/range.png" alt=""><label class="setting-label" for="from">Verse Range</label></div>
+        <div class="range-row"><input id="from" type="number" min="1" max="52" step="1" inputmode="numeric" aria-label="First verse" value="1"><span class="dash">to</span><input id="to" type="number" min="1" max="52" step="1" inputmode="numeric" aria-label="Last verse" value="52"></div>
+        <p class="range-help">Valid range: 1–52.</p><button id="apply" class="apply-btn" type="button">Apply range</button>
+      </div>
+    </div>
+  </section>
+  <section class="session" aria-label="Al-Qalam memorization practice">
+    <div class="session-header"><span class="session-label" id="taskLabel">Verse practice</span><span class="step-label" id="stepLabel">1 / 52</span></div>
+    <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    <div class="content">
+      <div class="context-meta" id="contextMeta">Verse 1</div>
+      <div id="contextText" class="arabic-stage arabic" lang="ar" dir="rtl" aria-label="Quranic verse text"></div>
+      <div class="translation-row"><button id="meaningToggle" class="meaning-toggle" type="button" role="switch" aria-checked="false"><span>Translation</span><span class="toggle-status" id="meaningStatus">Off</span><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></button></div>
+      <div id="meaning" class="meaning" aria-label="English translation of the meanings" hidden></div>
+      <footer class="page-footer">МУРАДЖА • v1.11.0</footer>
+    </div>
+  </section>
+</main>
+<nav class="actions" aria-label="Practice navigation">
+  <button id="back" type="button" class="nav-btn" aria-label="Previous" title="Previous"><img class="icon-img" src="/assets/icons/prev.png" alt=""></button>
+  <button id="shuffle" type="button" class="nav-btn random" aria-label="Random position" title="Random position"><img class="icon-img" src="/assets/icons/shuffle.png" alt=""></button>
+  <button id="primary" type="button" class="nav-btn primary" aria-label="Next" title="Next"><img class="icon-img" src="/assets/icons/next.png" alt=""></button>
+</nav>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "muradzha",
+  "private": true,
+  "version": "1.11.0",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/check.mjs"
+  }
+}

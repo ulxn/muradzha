@@ -1,0 +1,76 @@
+// Arabic: Bimas Islam Kemenag RI / Al-Qalam (68)
+// English meanings and explanatory notes: QuranEnc english_saheeh, Noor International Center, v1.1.2.
+// For copyright and corrections see: https://quranenc.com/en/home/about/conditions
+export const VERSES = [
+  ["نۤ ۚوَالْقَلَمِ وَمَا يَسْطُرُوْنَۙ", "Nūn. By the pen and what they inscribe,"],
+  ["مَآ اَنْتَ بِنِعْمَةِ رَبِّكَ بِمَجْنُوْنٍ", "You are not, [O Muḥammad], by the favor of your Lord, a madman."],
+  ["وَاِنَّ لَكَ لَاَجْرًا غَيْرَ مَمْنُوْنٍۚ", "And indeed, for you is a reward uninterrupted."],
+  ["وَاِنَّكَ لَعَلٰى خُلُقٍ عَظِيْمٍ", "And indeed, you are of a great moral character."],
+  ["فَسَتُبْصِرُ وَيُبْصِرُوْنَۙ", "So you will see and they will see"],
+  ["بِاَيِّىكُمُ الْمَفْتُوْنُ", "Which of you is the afflicted [by a devil]."],
+  ["اِنَّ رَبَّكَ هُوَ اَعْلَمُ بِمَنْ ضَلَّ عَنْ سَبِيْلِهٖۖ وَهُوَ اَعْلَمُ بِالْمُهْتَدِيْنَ", "Indeed, your Lord is most knowing of who has gone astray from His way, and He is most knowing of the [rightly] guided."],
+  ["فَلَا تُطِعِ الْمُكَذِّبِيْنَ", "Then do not obey the deniers."],
+  ["وَدُّوْا لَوْ تُدْهِنُ فَيُدْهِنُوْنَۚ", "They wish that you would soften [in your position], so they would soften [toward you]."],
+  ["وَلَا تُطِعْ كُلَّ حَلَّافٍ مَّهِيْنٍۙ", "And do not obey every worthless habitual swearer"],
+  ["هَمَّازٍ مَّشَّاۤءٍۢ بِنَمِيْمٍۙ", "[And] scorner, going about with malicious gossip -"],
+  ["مَّنَّاعٍ لِّلْخَيْرِ مُعْتَدٍ اَثِيْمٍۙ", "A preventer of good, transgressing and sinful,"],
+  ["عُتُلٍّۢ بَعْدَ ذٰلِكَ زَنِيْمٍۙ", "Cruel, moreover, and an illegitimate pretender."],
+  ["اَنْ كَانَ ذَا مَالٍ وَّبَنِيْنَۗ", "Because he is a possessor of wealth and children,"],
+  ["اِذَا تُتْلٰى عَلَيْهِ اٰيٰتُنَا قَالَ اَسَاطِيْرُ الْاَوَّلِيْنَۗ", "When Our verses are recited to him, he says, \"Legends of the former peoples.\""],
+  ["سَنَسِمُهٗ عَلَى الْخُرْطُوْمِ", "We will brand him upon the snout."],
+  ["اِنَّا بَلَوْنٰهُمْ كَمَا بَلَوْنَآ اَصْحٰبَ الْجَنَّةِۚ اِذْ اَقْسَمُوْا لَيَصْرِمُنَّهَا مُصْبِحِيْنَۙ", "Indeed, We have tried them as We tried the companions of the garden, when they swore to cut its fruit in the [early] morning"],
+  ["وَلَا يَسْتَثْنُوْنَ", "Without making exception."],
+  ["فَطَافَ عَلَيْهَا طَاۤىِٕفٌ مِّنْ رَّبِّكَ وَهُمْ نَاۤىِٕمُوْنَ", "So there came upon it [i.e., the garden] an affliction from your Lord while they were asleep."],
+  ["فَاَصْبَحَتْ كَالصَّرِيْمِۙ", "And it became as though reaped."],
+  ["فَتَنَادَوْا مُصْبِحِيْنَۙ", "And they called one another at morning,"],
+  ["اَنِ اغْدُوْا عَلٰى حَرْثِكُمْ اِنْ كُنْتُمْ صٰرِمِيْنَ", "[Saying], \"Go early to your crop if you would cut the fruit.\""],
+  ["فَانْطَلَقُوْا وَهُمْ يَتَخَافَتُوْنَۙ", "So they set out, while lowering their voices,"],
+  ["اَنْ لَّا يَدْخُلَنَّهَا الْيَوْمَ عَلَيْكُمْ مِّسْكِيْنٌۙ", "[Saying], \"There will surely not enter it today upon you [any] poor person.\""],
+  ["وَّغَدَوْا عَلٰى حَرْدٍ قٰدِرِيْنَ", "And they went early in determination, [assuming themselves] able."],
+  ["فَلَمَّا رَاَوْهَا قَالُوْٓا اِنَّا لَضَاۤلُّوْنَۙ", "But when they saw it, they said, \"Indeed, we are lost;"],
+  ["بَلْ نَحْنُ مَحْرُوْمُوْنَ", "Rather, we have been deprived.\""],
+  ["قَالَ اَوْسَطُهُمْ اَلَمْ اَقُلْ لَّكُمْ لَوْلَا تُسَبِّحُوْنَ", "The most moderate of them said, \"Did I not say to you, 'Why do you not exalt [Allāh]?'\""],
+  ["قَالُوْا سُبْحٰنَ رَبِّنَآ اِنَّا كُنَّا ظٰلِمِيْنَ", "They said, \"Exalted is our Lord! Indeed, we were wrongdoers.\""],
+  ["فَاَقْبَلَ بَعْضُهُمْ عَلٰى بَعْضٍ يَّتَلَاوَمُوْنَ", "Then they approached one another, blaming each other."],
+  ["قَالُوْا يٰوَيْلَنَآ اِنَّا كُنَّا طٰغِيْنَ", "They said, \"O woe to us; indeed we were transgressors."],
+  ["عَسٰى رَبُّنَآ اَنْ يُّبْدِلَنَا خَيْرًا مِّنْهَآ اِنَّآ اِلٰى رَبِّنَا رٰغِبُوْنَ", "Perhaps our Lord will substitute for us [one] better than it. Indeed, we are toward our Lord desirous.\""],
+  ["كَذٰلِكَ الْعَذَابُۗ وَلَعَذَابُ الْاٰخِرَةِ اَكْبَرُۘ لَوْ كَانُوْا يَعْلَمُوْنَ ࣖ", "Such is the punishment [of this world]. And the punishment of the Hereafter is greater, if they only knew."],
+  ["اِنَّ لِلْمُتَّقِيْنَ عِنْدَ رَبِّهِمْ جَنّٰتِ النَّعِيْمِ", "Indeed, for the righteous with their Lord are the Gardens of Pleasure."],
+  ["اَفَنَجْعَلُ الْمُسْلِمِيْنَ كَالْمُجْرِمِيْنَۗ", "Then will We treat the Muslims like the criminals?"],
+  ["مَا لَكُمْۗ كَيْفَ تَحْكُمُوْنَۚ", "What is [the matter] with you? How do you judge?"],
+  ["اَمْ لَكُمْ كِتٰبٌ فِيْهِ تَدْرُسُوْنَۙ", "Or do you have a scripture in which you learn"],
+  ["اِنَّ لَكُمْ فِيْهِ لَمَا تَخَيَّرُوْنَۚ", "That indeed for you is whatever you choose?"],
+  ["اَمْ لَكُمْ اَيْمَانٌ عَلَيْنَا بَالِغَةٌ اِلٰى يَوْمِ الْقِيٰمَةِۙ اِنَّ لَكُمْ لَمَا تَحْكُمُوْنَۚ", "Or do you have oaths [binding] upon Us, extending until the Day of Resurrection, that indeed for you is whatever you judge?"],
+  ["سَلْهُمْ اَيُّهُمْ بِذٰلِكَ زَعِيْمٌۚ", "Ask them which of them, for that [claim], is responsible."],
+  ["اَمْ لَهُمْ شُرَكَاۤءُۚ فَلْيَأْتُوْا بِشُرَكَاۤىِٕهِمْ اِنْ كَانُوْا صٰدِقِيْنَ", "Or do they have partners? Then let them bring their partners, if they should be truthful."],
+  ["يَوْمَ يُكْشَفُ عَنْ سَاقٍ وَّيُدْعَوْنَ اِلَى السُّجُوْدِ فَلَا يَسْتَطِيْعُوْنَۙ", "The Day the shin will be uncovered and they are invited to prostration but they [i.e., the disbelievers] will not be able,"],
+  ["خَاشِعَةً اَبْصَارُهُمْ تَرْهَقُهُمْ ذِلَّةٌ ۗوَقَدْ كَانُوْا يُدْعَوْنَ اِلَى السُّجُوْدِ وَهُمْ سٰلِمُوْنَ", "Their eyes humbled, humiliation will cover them. And they used to be invited to prostration while they were sound."],
+  ["فَذَرْنِيْ وَمَنْ يُّكَذِّبُ بِهٰذَا الْحَدِيْثِۗ سَنَسْتَدْرِجُهُمْ مِّنْ حَيْثُ لَا يَعْلَمُوْنَۙ", "So leave Me, [O Muḥammad], with [the matter of] whoever denies this statement [i.e., the Qur’ān]. We will progressively lead them [to punishment] from where they do not know."],
+  ["وَاُمْلِيْ لَهُمْۗ اِنَّ كَيْدِيْ مَتِيْنٌ", "And I will give them time. Indeed, My plan is firm."],
+  ["اَمْ تَسْـَٔلُهُمْ اَجْرًا فَهُمْ مِّنْ مَّغْرَمٍ مُّثْقَلُوْنَۚ", "Or do you ask of them a payment, so they are by debt burdened down?"],
+  ["اَمْ عِنْدَهُمُ الْغَيْبُ فَهُمْ يَكْتُبُوْنَ", "Or have they [knowledge of] the unseen, so they write [it] down?"],
+  ["فَاصْبِرْ لِحُكْمِ رَبِّكَ وَلَا تَكُنْ كَصَاحِبِ الْحُوْتِۘ اِذْ نَادٰى وَهُوَ مَكْظُوْمٌۗ", "Then be patient for the decision of your Lord, [O Muḥammad], and be not like the companion of the fish [i.e., Jonah] when he called out while he was distressed."],
+  ["لَوْلَآ اَنْ تَدٰرَكَهٗ نِعْمَةٌ مِّنْ رَّبِّهٖ لَنُبِذَ بِالْعَرَاۤءِ وَهُوَ مَذْمُوْمٌ", "If not that a favor [i.e., mercy] from his Lord overtook him, he would have been thrown onto the naked shore while he was censured."],
+  ["فَاجْتَبٰىهُ رَبُّهٗ فَجَعَلَهٗ مِنَ الصّٰلِحِيْنَ", "And his Lord chose him and made him of the righteous."],
+  ["وَاِنْ يَّكَادُ الَّذِيْنَ كَفَرُوْا لَيُزْلِقُوْنَكَ بِاَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُوْلُوْنَ اِنَّهٗ لَمَجْنُوْنٌ ۘ", "And indeed, those who disbelieve would almost make you slip with their eyes [i.e., looks] when they hear the message, and they say, \"Indeed, he is mad.\""],
+  ["وَمَا هُوَ اِلَّا ذِكْرٌ لِّلْعٰلَمِيْنَ ࣖ", "But it is not except a reminder to the worlds."]
+];
+
+
+// Verse-referenced explanatory notes as printed by QuranEnc for this edition.
+export const NOTE_REFS = {"1":1724,"13":1725,"16":1726,"18":1727,"25":1728,"28":1729,"32":1730,"41":1731,"42":1732,"43":1733,"44":1734,"49":1735};
+export const FOOTNOTES = {
+  "1724": "See footnote to 2:1.",
+  "1725": "i.e., claiming a particular lineage falsely. The description given in these verses is of al-Waleed bin al-Mugheerah (see also 74:11-25) or possibly, as asserted by Ibn Katheer, al-Akhnas bin Shurayq.",
+  "1726": "Literally, \"trunk,\" meaning the nose of an elephant or pig.",
+  "1727": "i.e., without conceding that nothing can be accomplished unless Allāh wills, saying, \"...if Allāh wills\" (\"in-shā’-Allāh\"). See 18:23-24.",
+  "1728": "To carry out their plan, confident of their ability.",
+  "1729": "i.e., remember or mention Him by saying, \"...if Allāh wills.\" An additional meaning is \"praise\" or \"thank\" Him for His bounty.",
+  "1730": "Of His mercy, forgiveness and bounty.",
+  "1731": "i.e., those to whom they attribute divinity other than Allāh or partners from among themselves.",
+  "1732": "i.e., when everyone will find before him great difficulty. In accordance with authentic ḥadīths, \"the shin\" might also refer to that of Allāh (subḥānahu wa taʿālā), before which every believer will prostrate on the Day of Judgement. See footnote to 2:19.",
+  "1733": "During worldly life.",
+  "1734": "Allāh will increase His favors to them in this world by way of trial, whereby they will sink deeper into sin and thus into destruction.",
+  "1735": "But instead, Allāh accepted his repentance and provided means for his recovery. See 37:139-148."
+};
+
