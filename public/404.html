@@ -17,13 +17,12 @@
   body{min-height:100vh;min-height:100dvh;margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background .22s,color .22s}
   a{color:inherit}
   :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-  .shell{width:min(100% - 36px,720px);margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(20px,4vw,34px) 0 max(26px,env(safe-area-inset-bottom))}
-  .top{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .shell{width:min(100% - 40px,720px);margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(24px,5vh,48px);padding:max(24px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
   .brand{font:500 clamp(21px,4.3vw,30px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.025em;text-decoration:none}
-  .marker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:650}
-  .stage{position:relative;isolation:isolate;flex:1;min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px 55px;text-align:center}
-  .stage::before{content:"";position:absolute;inset:9% 0 13%;z-index:-1;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:var(--shadow)}
-  .top-rule{position:absolute;top:calc(9% + 20px);left:50%;height:1px;width:clamp(52px,14vw,88px);transform:translateX(-50%);background:var(--line)}
+  .marker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .stage{position:relative;isolation:isolate;margin-block:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(32px,6vw,56px) clamp(20px,5vw,48px);text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:var(--shadow)}
+  .top-rule{position:relative;height:1px;flex:none;width:72px;margin:0 auto 32px;background:var(--line)}
   .top-rule::after{content:"";display:block;position:absolute;left:50%;top:-3px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:var(--accent);opacity:.6}
   .code{display:flex;align-items:center;justify-content:center;gap:clamp(3px,2vw,16px);width:100%;margin:8px auto 0;font:400 clamp(105px,25vw,186px)/.95 Georgia,"Times New Roman",serif;letter-spacing:-.08em;user-select:none;color:var(--text)}
   .digit{min-width:.62em;display:block;opacity:0;animation:digit-in .7s cubic-bezier(.2,.8,.2,1) both}
@@ -43,14 +42,14 @@
   .return:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0002}
   .return:hover .arrow{transform:translateX(3px)}
   .return:active{transform:translateY(0);box-shadow:none}
-  footer{padding-top:18px;text-align:center;font-size:11px;letter-spacing:.07em;color:var(--muted)}
+  footer{padding-top:0;text-align:center;font-size:11px;letter-spacing:.07em;color:var(--muted)}
   @keyframes digit-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   @keyframes zero-in{from{opacity:0;transform:translateY(.13em) rotate(-10deg)}to{opacity:1;transform:translateY(.045em) rotate(0)}}
   @keyframes ink-breathe{0%,100%{opacity:.45}50%{opacity:.92}}
   @keyframes trace-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-  @media(max-width:580px){.shell{width:calc(100% - 20px);padding:16px 0 max(20px,env(safe-area-inset-bottom))}.top{padding:0 4px}.stage{min-height:480px;padding:34px 19px 46px}.stage::before{inset:7% 0 11%;border-radius:16px}.top-rule{top:calc(7% + 19px)}.code{font-size:clamp(90px,26vw,142px)}.trace{margin:17px auto 25px}.description{max-width:29ch}}
-  @media(max-width:340px){.stage{padding-inline:13px}.code{font-size:88px}.marker{letter-spacing:.1em}}
+  @media(max-width:580px){.shell{width:calc(100% - 32px);gap:24px;padding-top:max(20px,env(safe-area-inset-top))}.code{font-size:clamp(82px,25vw,142px)}.trace{margin:20px auto 24px}.description{max-width:29ch}.top-rule{margin-bottom:26px}.return{max-width:100%;gap:12px;padding:12px 16px}}
+  @media(max-width:340px){.stage{padding-inline:16px}.marker{letter-spacing:.08em}.code{font-size:82px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.digit,.zero{opacity:1}}
 </style>
 </head>
@@ -66,7 +65,7 @@
     <p class="description">This address leads nowhere, but your murāja'ah is only a step away.</p>
     <a class="return" href="/">Return to МУРАДЖА <span class="arrow" aria-hidden="true">→</span></a>
   </section>
-  <footer>МУРАДЖА • v1.15.4</footer>
+  <footer>МУРАДЖА • v1.15.10</footer>
 </main>
 </body>
 </html>

@@ -1,11 +1,13 @@
 {
   "name": "muradzha",
   "private": true,
-  "version": "1.15.4",
+  "version": "1.15.10",
   "type": "module",
   "scripts": {
-    "test": "node tests/check.mjs && node --test tests/cache.test.mjs",
-    "import:hafs20": "node scripts/import-hafs20.mjs",
-    "build:cache": "node scripts/build-cache.mjs"
+    "test": "node tests/check.mjs && node --test tests/*.test.mjs",
+    "import:hafs20": "node scripts/import-hafs20.mjs && node scripts/build-cache.mjs",
+    "build:cache": "node scripts/build-cache.mjs",
+    "deploy": "npm run build:cache && npm test && npx wrangler pages deploy public --project-name muradzha --branch main",
+    "build": "npm run build:cache && npm test"
   }
 }

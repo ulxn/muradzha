@@ -1,126 +1,93 @@
-/*
- * МУРАДЖА offline shell.
- * Revision hashes are generated with `npm run build:cache`.
- * Cache reads are best-effort: a disabled/corrupt CacheStorage must never break navigation.
- */
-const CACHE = 'muradzha-shell-v1.15.4-0da39ef096a8';
-const PRECACHE = Object.freeze([["/index.html","8b16d770b9f97d51"],["/assets/app.css","65d0e61b618b0817"],["/assets/app.js","4185d5ec14293031"],["/assets/data.js","7e9386ee5baaa0df"],["/manifest.webmanifest","55f557ccac586099"]]);
-const MANIFEST_KEY = '/__muradzha_cache_revisions__';
+/* Verified offline release. Online HTML comes from the network; offline fallback
+ * and content-addressed assets are checked against actual SHA-256 bytes.
+ * Do not trust old cache metadata as evidence of the stored response contents. */
+const CACHE = 'muradzha-shell-v1.15.10-5c3682deca76';
+const PRECACHE = Object.freeze([["/","a6fb53df3a825883"],["/assets/build/Hafs_20-678895d64d763301.woff2","678895d64d763301"],["/assets/build/data-7e9386ee5baaa0df.js","7e9386ee5baaa0df"],["/assets/build/app-bcc4387c2361ca42.css","bcc4387c2361ca42"],["/assets/build/app-2d14624dd3acdede.js","2d14624dd3acdede"],["/assets/icons/app-192.webp","1e533132542d5835"],["/assets/icons/app-512.webp","54aae3b2a70b0410"],["/manifest.webmanifest","55f557ccac586099"]]);
 const CACHE_PREFIX = 'muradzha-shell-';
-
-async function safeMatch(request) {
-  try { return await caches.match(request); }
-  catch (_) { return null; }
+const revisions = new Map(PRECACHE);
+async function verified(response,hash){
+ if(!response?.ok||response.redirected||['opaque','opaqueredirect','error'].includes(response.type))return false;
+ try{
+  const bytes=await response.clone().arrayBuffer();
+  const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('').slice(0,16);
+  return actual===hash;
+ }catch{return false}
 }
-
-async function findPreviousCache() {
-  try {
-    const names = (await caches.keys()).filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE);
-    for (const name of names.reverse()) {
-      const previous = await caches.open(name);
-      const metadata = await previous.match(MANIFEST_KEY);
-      if (!metadata) continue;
-      try {
-        const revisions = await metadata.json();
-        if (revisions && typeof revisions === 'object') return {previous, revisions};
-      } catch (_) { /* A damaged manifest is ignored. */ }
+async function safeMatch(path){
+ try{
+  const cache=await caches.open(CACHE),response=await cache.match(path);
+  return await verified(response,revisions.get(path))?response:null;
+ }catch{return null}
+}
+async function fetchVerified(path,hash){
+ const response=await fetch(new Request(new URL(path,self.location.origin),{cache:'no-store',redirect:'error'}));
+ if(!await verified(response,hash))throw Error('Release integrity mismatch: '+path);
+ return response;
+}
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  const names=(await caches.keys()).filter(n=>n.startsWith(CACHE_PREFIX)&&n!==CACHE);
+  try{
+   for(const [path,hash] of PRECACHE){
+    let response=null;
+    // Reuse release assets and manifest icons only after verifying their bytes.
+    // Never migrate an older home document or stable-URL manifest.
+    if(path.startsWith('/assets/build/')||path.startsWith('/assets/icons/'))for(const name of names.reverse()){
+     try{const candidate=await (await caches.open(name)).match(path);
+      if(await verified(candidate,hash)){response=candidate;break}
+     }catch{/* Fetch instead. */}
     }
-  } catch (_) { /* CacheStorage can be unavailable on privacy-restricted browsers. */ }
-  return null;
-}
-
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    try {
-      const next = await caches.open(CACHE);
-      const prior = await findPreviousCache();
-      for (const [path, hash] of PRECACHE) {
-        let response = null;
-        if (prior && prior.revisions[path] === hash) {
-          try { response = await prior.previous.match(path); }
-          catch (_) { /* Fall through to network. */ }
-        }
-        if (!response) {
-          response = await fetch(new Request(path, {cache: 'reload'}));
-          if (!response.ok) throw new Error('Offline asset unavailable: ' + path);
-        }
-        await next.put(path, response.clone());
-        if (path === '/index.html') await next.put('/', response.clone());
-      }
-      await next.put(MANIFEST_KEY, new Response(JSON.stringify(Object.fromEntries(PRECACHE)),
-        {headers: {'Content-Type': 'application/json'}}));
-    } catch (_) {
-      // Keep old complete caches. This worker must still be able to serve the network
-      // if caching is blocked, storage is full, or a partial update failed.
-      try { await caches.delete(CACHE); } catch (_) { /* CacheStorage unavailable. */ }
-    }
-    await self.skipWaiting();
-  })());
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    try {
-      const keys = await caches.keys();
-      const current = keys.includes(CACHE) ? await caches.open(CACHE) : null;
-      const complete = current && await current.match(MANIFEST_KEY) && await current.match('/index.html');
-      // Only remove earlier offline versions after the new version is complete.
-      if (complete) {
-        await Promise.all(keys.filter(name => name !== CACHE &&
-          (name.startsWith(CACHE_PREFIX) || /^muradzha-v\d/.test(name)))
-          .map(name => caches.delete(name)));
-      }
-    } catch (_) { /* Keep serving network even when storage access is blocked. */ }
-    await self.clients.claim();
-  })());
-});
-
-function offlineResponse() {
-  return new Response('Connection unavailable. Please retry when online.', {
-    status: 503,
-    headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}
-  });
-}
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      // Already-cached home keeps subsequent visits fast, including when offline.
-      if (url.pathname === '/' || url.pathname === '/index.html') {
-        const cached = await safeMatch('/index.html') || await safeMatch('/');
-        if (cached && cached.ok) return cached;
-      }
-      try { return await fetch(request); }
-      catch (_) {
-        const cached = await safeMatch(url.pathname === '/' ? '/index.html' : request) ||
-          await safeMatch('/index.html');
-        return cached && cached.ok ? cached : offlineResponse();
-      }
-    })());
-    return;
+    response=response||await fetchVerified(path,hash);
+    await cache.put(path,response.clone());
+   }
+   await self.skipWaiting();
+  }catch(error){
+   try{await caches.delete(CACHE)}catch{}
+   throw error;
   }
-
-  if (url.pathname.startsWith('/assets/') ||
-      ['/favicon.png', '/manifest.webmanifest', '/404.html'].includes(url.pathname)) {
-    event.respondWith((async () => {
-      const cached = await safeMatch(request);
-      if (cached && cached.ok) return cached;
-      try {
-        const response = await fetch(request);
-        if (response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          event.waitUntil((async () => {
-            try { await (await caches.open(CACHE)).put(request, copy); }
-            catch (_) { /* Serving the asset matters more than caching it. */ }
-          })());
-        }
-        return response;
-      } catch (_) { return offlineResponse(); }
-    })());
-  }
+ })());
+});
+self.addEventListener('message',event=>{
+ if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  try{
+   const complete=(await Promise.all(PRECACHE.map(async([path])=>!!await safeMatch(path)))).every(Boolean);
+   if(complete){
+    const names=await caches.keys();
+    await Promise.all(names.filter(n=>n!==CACHE&&(n.startsWith(CACHE_PREFIX)||/^muradzha-v\d/.test(n))).map(n=>caches.delete(n)));
+   }
+  }catch{/* Cache cleanup must not block online use. */}
+  await self.clients.claim();
+ })());
+});
+function unavailable(){
+ return new Response('Connection unavailable or resource verification failed. Please retry online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+}
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ if(request.mode==='navigate'){
+  if(url.pathname!=='/')return;
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(request,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(response.ok&&!response.redirected)return response;
+    return await safeMatch('/')||response;
+   }catch{return await safeMatch('/')||unavailable()}
+  })());
+  return;
+ }
+ const path=url.pathname+url.search;
+ if(!revisions.has(path))return; // Includes assets from a newer network document.
+ event.respondWith((async()=>{
+  const cached=await safeMatch(path);if(cached)return cached;
+  try{
+   const response=await fetchVerified(path,revisions.get(path));
+   try{await (await caches.open(CACHE)).put(path,response.clone())}catch{}
+   return response;
+  }catch{return unavailable()}
+ })());
 });

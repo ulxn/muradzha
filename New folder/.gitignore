@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars*
+.DS_Store
+Thumbs.db
+*.log
+.coverage/
+.quran-staging/
+.muradzha-fixtures/

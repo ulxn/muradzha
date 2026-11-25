@@ -4,7 +4,7 @@
  * Surah 68 Arabic data while retaining this application's English translations.
  * No runtime API requests are added to the deployed site.
  *
- * Usage: npm run import:hafs20
+ * Usage: npm run import:hafs20 (optional; normal build imports automatically)
  *        node scripts/import-hafs20.mjs --archive /path/to/Hafs_20.zip
  */
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
@@ -17,7 +17,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const canonicalUrl = 'https://quranenc.com/downloads/assets/Hafs_20.zip';
 const archiveFlag = process.argv.indexOf('--archive');
 if (archiveFlag >= 0 && !process.argv[archiveFlag + 1]) throw Error('Missing path after --archive');
-const archivePath = archiveFlag >= 0 ? resolve(process.argv[archiveFlag + 1]) : null;
+const archivePath = archiveFlag >= 0 ? resolve(process.argv[archiveFlag + 1]) : process.env.MURADZHA_HAFS_ARCHIVE ? resolve(process.env.MURADZHA_HAFS_ARCHIVE) : null;
 const oldDataPath = join(root, 'public/assets/data.js');
 const cssPath = join(root, 'public/assets/app.css');
 const pagePath = join(root, 'public/index.html');
@@ -131,6 +131,10 @@ if(!css.includes('font-family:"KFGQPC Hafs 20"')){
  css=`@font-face{font-family:"KFGQPC Hafs 20";src:url("/assets/fonts/Hafs_20.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}\n`+css;
 }
 let page=await readFile(pagePath,'utf8');
+const fontPreload='<link rel="preload" href="/assets/fonts/Hafs_20.woff2" as="font" type="font/woff2" crossorigin>';
+if(!page.includes(fontPreload)&&!(/href="\/assets\/build\/Hafs_20-[0-9a-f]+\.woff2"/.test(page)))page=updateExact(page,
+  '<link rel="stylesheet" href="/assets/app.css">',
+  fontPreload+'\n<link rel="stylesheet" href="/assets/app.css">','font preload');
 if(page.includes('KFGQPC Hafs v20 · planned source'))page=updateExact(page,'KFGQPC Hafs v20 · planned source','KFGQPC Uthmanic Hafs v20','source heading');
 else if(!page.includes('KFGQPC Uthmanic Hafs v20'))throw Error('Source heading not recognized');
 const pendingSource='The intended canonical source is the QuranEnc Hafs_20 package with matching KFGQPC Uthmanic Hafs v20 text and font. The bundled Arabic text has not yet been imported from that archive. To complete the migration, run npm run import:hafs20 before deployment.';
@@ -147,6 +151,5 @@ await writeFile(join(root,'public/assets/fonts/Hafs_20.woff2'),woff);
 await writeFile(oldDataPath,dataJs,'utf8');
 await writeFile(cssPath,css,'utf8');
 await writeFile(pagePath,page,'utf8');
-// Rebuild the revision table so only the changed source, CSS and font are fetched on update.
-await import(pathToFileURL(join(root,'scripts/build-cache.mjs')).href);
+// The caller runs build:cache after the import; avoid cyclic module imports.
 console.log(`IMPORTED KFGQPC Hafs v20: 52 verses (68:1–52), font ${(woff.length/1024).toFixed(1)} KiB, ZIP SHA-256 ${zipSha}`);

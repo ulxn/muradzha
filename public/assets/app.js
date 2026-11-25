@@ -3,7 +3,7 @@ import {VERSES,NOTE_REFS,FOOTNOTES} from './data.js';
 const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
 const MAX=VERSES.length;
 const storeKey='al-qalam-murojaah-v1'; // Preserve existing user preferences.
-const stored=(()=>{try{return JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{return {}}})();
+const stored=(()=>{try{const value=JSON.parse(localStorage.getItem(storeKey)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}})();
 const safeNum=(value,fallback)=>Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=MAX?Number(value):fallback;
 const state={from:safeNum(stored.from,1),to:safeNum(stored.to,MAX),mode:['word','phrase','verse'].includes(stored.mode)?stored.mode:'verse',dir:stored.dir===-1?-1:1,meaning:stored.meaning===true,cursor:0,units:[],previousKeys:new Set()};
 if(state.from>state.to){state.from=1;state.to=MAX;}
@@ -52,10 +52,10 @@ document.addEventListener('keydown',e=>{
 });
 
 // Only waqf marks are omitted in word/phrase segmentation; verse mode is verbatim.
-const clean=s=>s.replace(/[ۖۚۗۘۙۛۜ۟ࣖ]/gu,' ').replace(/\s+/g,' ').trim();
+const clean=s=>s.replace(/[ۖۚۗۘۙۛ]/gu,' ').replace(/\s+/g,' ').trim();
 const words=s=>clean(s).split(' ').filter(Boolean);
 function phrases(text){
- const clauses=text.split(/(?<=[ۖۚۗۘۙۛۜ۟ࣖ])/u).map(clean).filter(Boolean), result=[];
+ const clauses=text.split(/(?<=[ۖۚۗۘۙۛ])/u).map(clean).filter(Boolean), result=[];
  for(const clause of clauses){
   const a=words(clause), n=Math.ceil(a.length/5);
   for(let i=0;i<n;i++){const lo=Math.round(i*a.length/n),hi=Math.round((i+1)*a.length/n);if(hi>lo)result.push(a.slice(lo,hi).join(' '));}
@@ -195,8 +195,8 @@ $('shuffle').addEventListener('click',()=>{
 });
 $('meaningToggle').addEventListener('click',()=>{state.meaning=!state.meaning;save();makeMeaning()});
 document.addEventListener('keydown',e=>{
- if(!$('settings').hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
- if(['BUTTON','INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
+ if(activeDialog||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ if(document.activeElement?.isContentEditable||['BUTTON','INPUT','TEXTAREA','SELECT','A'].includes(document.activeElement?.tagName))return;
  if(e.key==='ArrowLeft'){e.preventDefault();$('back').click()}
  if(e.key==='ArrowRight'){e.preventDefault();$('primary').click()}
 });
@@ -204,5 +204,15 @@ $('from').value=String(state.from);$('to').value=String(state.to);
 if(MAX!==52||VERSES.some(([arabic,english])=>!arabic?.trim()||!english?.trim()))throw Error('Al-Qalam data incomplete');
 reset();
 window.addEventListener('resize',()=>{if(state.mode!=='verse')render()},{passive:true});
-if(document.fonts?.ready)document.fonts.ready.then(()=>{if(state.mode!=='verse')render()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'all'}).catch(()=>{}),{once:true});
+if(document.fonts?.ready)document.fonts.ready.then(()=>render()).catch(()=>{});
+// The worker activates only after its complete release has been cached.
+// No automatic page reload: preserve the user's current practice position.
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});
+   // Also release a waiting 1.15.7 worker left by the previous deployment.
+   registration.waiting?.postMessage({type:'ACTIVATE_UPDATE'});
+  }catch{/* Online use remains available without offline storage. */}
+ },{once:true});
+}

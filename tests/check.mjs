@@ -31,12 +31,12 @@ for(const value of [
   'id="contextText" class="arabic-stage arabic" lang="ar" dir="rtl"',
   '>Translation</span>',
   'id="sourcesToggle"',
-  'МУРАДЖА • v1.15.4'
+  'МУРАДЖА • v1.15.10'
 ]) assert.ok(html.includes(value),`Missing expected markup: ${value}`);
 assert.ok(statSync('public/assets/meta/og-preview.jpg').size < 600_000);
 assert.ok(html.includes('QuranEnc · english_saheeh'));
-assert.ok(html.includes('KFGQPC Hafs v20 · planned source') || html.includes('KFGQPC Uthmanic Hafs v20'));
-assert.ok(html.includes('uses Arabic fonts available on your device') || html.includes('self-hosted KFGQPC'));
+assert.ok(html.includes('KFGQPC Uthmanic Hafs v20'), 'Source must reflect actual matched source, not a planned import');
+assert.ok(html.includes('self-hosted KFGQPC'), 'Font source must reflect deployed local font');
 assert.ok(!html.includes('answerWrap')&&!js.includes('answerWrap'));
 assert.ok(js.includes("$('contextMeta').textContent=`68:${u.verse}`"));
 assert.ok(js.includes('top.textContent=`68:${verse}`'));
@@ -65,10 +65,11 @@ if (css.includes('/assets/fonts/Hafs_20.woff2')) {
   assert.ok(existsSync('public/assets/fonts/Hafs_20.woff2'),
     'Imported Hafs WOFF2 font file missing');
 } else {
-  assert.ok(arabicRule.includes('font-family:"Amiri Quran"'),
-    'Before import, use the system Arabic font stack');
+  assert.fail('Production CSS must reference the self-hosted Hafs font');
 }
-assert.ok(html.includes('id="sourcesHeading">МУРАДЖА • v1.15.4</h2>'),'Source dialog must show current version');
+assert.match(html, /<link rel="preload" href="\/assets\/build\/Hafs_20-[0-9a-f]{16}\.woff2" as="font" type="font\/woff2" crossorigin>/, 'Preload the exact content-addressed font');
+assert.ok(js.includes('document.fonts.ready.then(()=>render())'), 'Recalculate layout after font load');
+assert.ok(html.includes('id="sourcesHeading">МУРАДЖА • v1.15.10</h2>'),'Source dialog must show current version');
 assert.ok(css.includes('enter-word'),'Existing entry animations must survive');
 assert.ok(css.includes('settings-in'),'Existing settings animation must survive');
 assert.ok(css.includes('.arabic-stage:not(.word-mode) .arabic-word{display:inline;white-space:normal'));
@@ -87,7 +88,7 @@ for (const icon of manifest.icons) {
     `PWA icon ${icon.src} was not reduced enough`);
 }
 const missing = read('404.html');
-assert.ok(missing.includes('МУРАДЖА • v1.15.4'));
+assert.ok(missing.includes('МУРАДЖА • v1.15.10'));
 assert.ok(missing.includes('A pause between pages.'));
 assert.ok(missing.includes('href="/"'), '404 must provide a safe return link');
 assert.ok(missing.includes('prefers-reduced-motion:reduce'), '404 animations must respect reduced motion');
@@ -100,30 +101,42 @@ assert.ok(themeHelper.includes('prefers-color-scheme: dark'));
 assert.ok(!themeHelper.includes('fetch('), '404 theme has no network dependency');
 
 const matchCache=sw.match(/const CACHE = '([^']+)';/);
-assert.match(matchCache[1],/^muradzha-shell-v1\.15\.4-[0-9a-f]{12}$/);
+assert.match(matchCache[1],new RegExp('^muradzha-shell-v'+pkg.version.replaceAll('.','\\.')+'-[0-9a-f]{12}$')); 
 const raw=sw.match(/const PRECACHE = Object\.freeze\((\[[^;]+\])\);/);
 assert.ok(raw,'Missing generated revisions');
 const revisions=JSON.parse(raw[1]);
-const expectedPaths=['/index.html','/assets/app.css','/assets/app.js','/assets/data.js','/manifest.webmanifest'];
-if(css.includes('/assets/fonts/Hafs_20.woff2'))expectedPaths.push('/assets/fonts/Hafs_20.woff2');
-assert.deepEqual(revisions.map(r=>r[0]),expectedPaths);
+assert.equal(revisions.length,8);
+assert.equal(revisions[0][0],'/');
+assert.equal(revisions.at(-1)[0],'/manifest.webmanifest');
+for(const [path,sha] of revisions.filter(([p])=>p.startsWith('/assets/build/')))
+  assert.ok(path.includes('-'+sha+'.'),'Release asset filename must encode its own bytes');
+for(const icon of manifest.icons){
+  const entry=revisions.find(([p])=>p===icon.src);
+  assert.ok(entry,`Missing verified precache entry for PWA icon ${icon.src}`);
+}
+const fontUrl=revisions.find(([p])=>p.endsWith('.woff2'))[0];
+const cssUrl=revisions.find(([p])=>p.endsWith('.css'))[0];
+const scriptUrl=revisions.find(([p])=>/app-.*\.js$/.test(p))[0];
+const dataUrl=revisions.find(([p])=>/data-.*\.js$/.test(p))[0];
+assert.ok(html.includes('href="'+cssUrl+'"')&&html.includes('src="'+scriptUrl+'"'));
+assert.ok(read(cssUrl.slice(1)).includes('url("'+fontUrl+'")'));
+assert.ok(read(scriptUrl.slice(1)).includes("from '"+dataUrl+"'"));
+assert.equal(read(dataUrl.slice(1)),read('assets/data.js'));
+assert.deepEqual(readFileSync('public'+fontUrl),readFileSync('public/assets/fonts/Hafs_20.woff2'));
 for (const [path,sha] of revisions) {
-  const actual=createHash('sha256').update(readFileSync('public'+path)).digest('hex').slice(0,16);
+  const actual=createHash('sha256').update(readFileSync(path==='/'?'public/index.html':'public'+path)).digest('hex').slice(0,16);
   assert.equal(sha,actual,`Outdated offline revision for ${path}`);
 }
-assert.ok(sw.includes('prior.revisions[path] === hash'),'Unchanged files must be reused from old caches');
-assert.ok(!sw.includes('cache.addAll'),'No full redeployment re-download of assets');
-assert.ok(sw.includes("const cached = await safeMatch('/index.html')"),'Navigation should use fault-tolerant cache-first');
-assert.ok(sw.includes("const cached = await safeMatch(request)"),'Assets should use fault-tolerant cache-first');
 assert.ok(!sw.includes('setInterval'),'No polling');
 assert.ok(!js.includes('fetch('),'Client app should have zero runtime API requests');
-assert.ok(js.includes('updateViaCache'), 'Service worker updates must remain supported');
+assert.ok(js.includes("updateViaCache:'none'"), 'Worker updates must bypass HTTP cache');
 
 for(const file of ['404.html','_headers','sw.js','manifest.webmanifest','favicon.png','assets/meta/og-preview.jpg'])
   assert.ok(existsSync('public/'+file));
 const headers=read('_headers');
 assert.ok(headers.includes('Cache-Control: public, max-age=0, must-revalidate'));
 assert.ok(headers.includes("img-src 'self' data:"));
-assert.equal(pkg.version,'1.15.4');
+assert.equal(pkg.version,'1.15.10');
 assert.equal(pkg.scripts['build:cache'],'node scripts/build-cache.mjs');
-console.log('PASS: metadata, Arabic and translations, UI animations, WebP, no external/CDN fonts, revisioned offline caching');
+assert.ok(pkg.scripts.deploy.includes('npm run build:cache'), 'One-command deploy must prepare the font automatically');
+console.log('PASS: metadata, Arabic and translations, UI animations, WebP, self-hosted matching KFGQPC font, revisioned offline caching');
