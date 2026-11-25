@@ -1,1 +1,72 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>404 • МУРАДЖА</title><link rel="stylesheet" href="/assets/app.css"></head><body><main class="shell"><header class="top"><h1 class="site-title">Al-Qalam <span class="middle-dot">•</span> МУРАДЖА</h1></header><section class="session"><div class="content"><div class="context-meta">404 · Page not found</div><h2 style="font:normal 32px Georgia,serif;margin:0 0 14px">This page is not here.</h2><p style="color:var(--muted)">Return to Al-Qalam and continue your revision.</p><p><a href="/">Back to murajaah</a></p><footer class="page-footer">МУРАДЖА • v1.11.0</footer></div></section></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f3">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>404 • МУРАДЖА</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<script src="/assets/404.js"></script>
+<style>
+  :root{color-scheme:light;--bg:#f7f6f3;--paper:#fffefa;--text:#212834;--muted:#68717e;--line:#dedfdd;--accent:#2c465e;--button-text:#fff;--wash:#eeeae3;--soft:#f1f1ed;--shadow:0 20px 65px #151e2812}
+  html[data-theme="dark"]{color-scheme:dark;--bg:#10151b;--paper:#1b222b;--text:#e9e8e2;--muted:#a9b0ba;--line:#3c4550;--accent:#d5d1c5;--button-text:#111920;--wash:#242d37;--soft:#242d37;--shadow:0 24px 70px #0004}
+  @media(prefers-color-scheme:dark){html:not([data-theme]){color-scheme:dark;--bg:#10151b;--paper:#1b222b;--text:#e9e8e2;--muted:#a9b0ba;--line:#3c4550;--accent:#d5d1c5;--button-text:#111920;--wash:#242d37;--soft:#242d37;--shadow:0 24px 70px #0004}}
+  *,*::before,*::after{box-sizing:border-box}
+  html{min-height:100%;background:var(--bg)}
+  body{min-height:100vh;min-height:100dvh;margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background .22s,color .22s}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .shell{width:min(100% - 36px,720px);margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(20px,4vw,34px) 0 max(26px,env(safe-area-inset-bottom))}
+  .top{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font:500 clamp(21px,4.3vw,30px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.025em;text-decoration:none}
+  .marker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .stage{position:relative;isolation:isolate;flex:1;min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px 55px;text-align:center}
+  .stage::before{content:"";position:absolute;inset:9% 0 13%;z-index:-1;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:var(--shadow)}
+  .top-rule{position:absolute;top:calc(9% + 20px);left:50%;height:1px;width:clamp(52px,14vw,88px);transform:translateX(-50%);background:var(--line)}
+  .top-rule::after{content:"";display:block;position:absolute;left:50%;top:-3px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:var(--accent);opacity:.6}
+  .code{display:flex;align-items:center;justify-content:center;gap:clamp(3px,2vw,16px);width:100%;margin:8px auto 0;font:400 clamp(105px,25vw,186px)/.95 Georgia,"Times New Roman",serif;letter-spacing:-.08em;user-select:none;color:var(--text)}
+  .digit{min-width:.62em;display:block;opacity:0;animation:digit-in .7s cubic-bezier(.2,.8,.2,1) both}
+  .digit:last-child{animation-delay:.13s}
+  .zero{position:relative;width:.7em;height:.83em;flex:none;display:grid;place-items:center;transform:translateY(.045em);opacity:0;animation:zero-in .75s .1s cubic-bezier(.2,.8,.2,1) both}
+  .zero::before{content:"";position:absolute;inset:.09em .07em;border:1px solid var(--accent);border-radius:49% 49% 48% 48% / 43% 43% 55% 55%;opacity:.65;transform:rotate(-12deg)}
+  .zero::after{content:"";position:absolute;inset:.025em .13em;border:1px solid var(--line);border-radius:48% 48% 48% 48% / 45% 45% 55% 55%;transform:rotate(12deg)}
+  .zero-mark{font:400 .17em/1 Georgia,"Times New Roman",serif;transform:translateY(-.02em);opacity:.8;color:var(--accent);animation:ink-breathe 5s 1s ease-in-out infinite}
+  .trace{display:flex;align-items:center;gap:10px;width:min(230px,66%);margin:21px auto 29px;color:var(--muted)}
+  .trace::before,.trace::after{content:"";height:1px;flex:1;background:var(--line);transform:scaleX(0);animation:trace-in .7s .25s ease-out both}
+  .trace-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.62;animation:ink-breathe 5s ease-in-out infinite}
+  .eyebrow{margin:0 0 13px;color:var(--muted);font-size:11px;letter-spacing:.22em;font-weight:700;text-transform:uppercase;animation:rise .6s .16s both}
+  h1{margin:0;font:400 clamp(26px,5vw,38px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.032em;animation:rise .6s .23s both}
+  .description{max-width:35ch;margin:16px auto 0;color:var(--muted);font-size:13px;line-height:1.8;animation:rise .6s .29s both}
+  .return{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:48px;margin-top:29px;padding:0 17px 0 20px;border:1px solid var(--accent);border-radius:11px;background:var(--accent);color:var(--button-text);font-size:13px;font-weight:650;letter-spacing:.01em;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s;animation:rise .6s .36s backwards}
+  .return .arrow{font-size:20px;font-weight:400;line-height:1;transition:transform .2s}
+  .return:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0002}
+  .return:hover .arrow{transform:translateX(3px)}
+  .return:active{transform:translateY(0);box-shadow:none}
+  footer{padding-top:18px;text-align:center;font-size:11px;letter-spacing:.07em;color:var(--muted)}
+  @keyframes digit-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes zero-in{from{opacity:0;transform:translateY(.13em) rotate(-10deg)}to{opacity:1;transform:translateY(.045em) rotate(0)}}
+  @keyframes ink-breathe{0%,100%{opacity:.45}50%{opacity:.92}}
+  @keyframes trace-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:580px){.shell{width:calc(100% - 20px);padding:16px 0 max(20px,env(safe-area-inset-bottom))}.top{padding:0 4px}.stage{min-height:480px;padding:34px 19px 46px}.stage::before{inset:7% 0 11%;border-radius:16px}.top-rule{top:calc(7% + 19px)}.code{font-size:clamp(90px,26vw,142px)}.trace{margin:17px auto 25px}.description{max-width:29ch}}
+  @media(max-width:340px){.stage{padding-inline:13px}.code{font-size:88px}.marker{letter-spacing:.1em}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.digit,.zero{opacity:1}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top"><a class="brand" href="/" aria-label="МУРАДЖА home">МУРАДЖА</a><span class="marker">Out of bounds / 404</span></header>
+  <section class="stage" aria-labelledby="lost-title">
+    <div class="top-rule" aria-hidden="true"></div>
+    <div class="code" aria-hidden="true"><span class="digit">4</span><span class="zero"><span class="zero-mark">✦</span></span><span class="digit">4</span></div>
+    <div class="trace" aria-hidden="true"><span class="trace-dot"></span></div>
+    <p class="eyebrow">Page not found</p>
+    <h1 id="lost-title">A pause between pages.</h1>
+    <p class="description">This address leads nowhere, but your murāja'ah is only a step away.</p>
+    <a class="return" href="/">Return to МУРАДЖА <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+  <footer>МУРАДЖА • v1.15.2</footer>
+</main>
+</body>
+</html>

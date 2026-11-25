@@ -1,0 +1,2 @@
+// Apply the same saved theme as the main МУРАДЖА app without loading app.js.
+(()=>{let value;try{value=localStorage.getItem('al-qalam-theme')}catch{}const dark=value==='dark'||(value!=='light'&&!!window.matchMedia?.('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#10151b':'#f7f6f3';})();

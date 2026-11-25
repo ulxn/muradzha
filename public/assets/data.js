@@ -1,4 +1,4 @@
-// Arabic: Bimas Islam Kemenag RI / Al-Qalam (68)
+// Arabic text: project-bundled Surah 68 data. Planned canonical source for future full-Qur’an expansion: QuranEnc Hafs_20 package (KFGQPC Uthmanic Hafs font and matching text).
 // English meanings and explanatory notes: QuranEnc english_saheeh, Noor International Center, v1.1.2.
 // For copyright and corrections see: https://quranenc.com/en/home/about/conditions
 export const VERSES = [

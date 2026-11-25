@@ -11,7 +11,8 @@ const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify({from:state.fro
 const themeKey='al-qalam-theme';
 function setTheme(theme){
  document.documentElement.dataset.theme=theme;
- $('themeIconImg').src=theme==='dark'?'/assets/icons/sun.png':'/assets/icons/moon.png';
+ const themeIcon=$('themeIconImg');
+ themeIcon.src=theme==='dark'?themeIcon.dataset.darkIcon:themeIcon.dataset.lightIcon;
  $('theme').setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');
  document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#10151b':'#f7f6f3';
  try{localStorage.setItem(themeKey,theme)}catch{}
@@ -20,25 +21,34 @@ const savedTheme=(()=>{try{return localStorage.getItem(themeKey)}catch{return nu
 setTheme(['light','dark'].includes(savedTheme)?savedTheme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 $('theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
-function settingsOpen(open){
- const wasOpen=!$('settings').hidden;
- $('settings').hidden=!open;$('settingsBackdrop').hidden=!open;
- document.body.classList.toggle('sheet-open',open);
- $('settingsToggle').setAttribute('aria-expanded',String(open));
- if(open&&!wasOpen)$('settingsClose').focus();
- if(!open&&wasOpen&&$('settings').contains(document.activeElement))$('settingsToggle').focus();
+// Mutually exclusive, keyboard-accessible floating dialogs.
+let activeDialog=null;
+function toggleDialog(kind,open){
+ const panel=$(kind),backdrop=$(kind+'Backdrop'),trigger=$(kind==='settings'?'settingsToggle':'sourcesToggle');
+ if(open&&activeDialog&&activeDialog!==kind)toggleDialog(activeDialog,false);
+ const wasOpen=!panel.hidden;
+ panel.hidden=!open;backdrop.hidden=!open;
+ trigger.setAttribute('aria-expanded',String(open));
+ activeDialog=open?kind:(activeDialog===kind?null:activeDialog);
+ document.body.classList.toggle('sheet-open',!!activeDialog);
+ if(open&&!wasOpen)$(kind+'Close').focus();
+ if(!open&&wasOpen&&panel.contains(document.activeElement))trigger.focus();
 }
+function settingsOpen(open){toggleDialog('settings',open)}
 $('settingsToggle').addEventListener('click',()=>settingsOpen($('settings').hidden));
 $('settingsClose').addEventListener('click',()=>settingsOpen(false));
 $('settingsBackdrop').addEventListener('click',()=>settingsOpen(false));
+$('sourcesToggle').addEventListener('click',()=>toggleDialog('sources',$('sources').hidden));
+$('sourcesClose').addEventListener('click',()=>toggleDialog('sources',false));
+$('sourcesBackdrop').addEventListener('click',()=>toggleDialog('sources',false));
 document.addEventListener('keydown',e=>{
- if($('settings').hidden)return;
- if(e.key==='Escape'){e.preventDefault();settingsOpen(false);return;}
+ if(!activeDialog)return;
+ if(e.key==='Escape'){e.preventDefault();toggleDialog(activeDialog,false);return;}
  if(e.key!=='Tab')return;
- const controls=$('settings').querySelectorAll('button:not(:disabled),input:not(:disabled)');
+ const controls=[...$(activeDialog).querySelectorAll('a[href],button:not(:disabled),input:not(:disabled)')];
  const first=controls[0],last=controls[controls.length-1];
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
- if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
 
 // Only waqf marks are omitted in word/phrase segmentation; verse mode is verbatim.
@@ -95,7 +105,7 @@ function appendToken(parent,text,cls,animate){
 }
 function renderArabic({animate=false}={}){
  const node=$('contextText'),list=visibleUnits(),verse=state.units[state.cursor].verse;
- node.replaceChildren();node.classList.toggle('word-mode',state.mode==='word');
+ node.replaceChildren();node.classList.toggle('word-mode',state.mode==='word');node.classList.toggle('verse-mode',state.mode==='verse');
  const freshKeys=new Set(list.tokens.map(u=>u.key));
  // Preserve already-visible units: animate only the word or phrase that enters.
  const newTokens=list.tokens.filter(u=>!state.previousKeys.has(u.key));
@@ -123,10 +133,7 @@ function makeMeaning(){
  const verse=state.units[state.cursor].verse;
  const wrapper=document.createElement('div');wrapper.className='translation-group';
  const top=document.createElement('div');top.className='translation-source';
- const link=document.createElement('a');link.href='https://quranenc.com/en/browse/english_saheeh/68';
- link.target='_blank';link.rel='noopener noreferrer';link.title='Saheeh International · Noor International Center · QuranEnc v1.1.2';
- link.textContent='Saheeh International • Noor Intl. • QuranEnc v1.1.2';
- top.append(link,document.createTextNode(` • 68:${verse}`));
+ top.textContent=`68:${verse}`;
  wrapper.append(top);
  const p=document.createElement('p'),txt=VERSES[verse-1][1],ref=NOTE_REFS[verse];
  const refNode=()=>{const sup=document.createElement('sup');sup.className='note-ref';sup.textContent=`[${ref}]`;return sup};
@@ -148,7 +155,7 @@ function makeMeaning(){
 function render(opts={}){
  const n=state.units.length,u=state.units[state.cursor];
  if(!u)throw Error('Invalid practice position');
- $('contextMeta').textContent=`Verse ${u.verse}`;
+ $('contextMeta').textContent=`68:${u.verse}`;
  $('taskLabel').textContent=`${state.mode[0].toUpperCase()+state.mode.slice(1)} practice`;
  $('modeHelp').textContent={verse:'Recall a complete verse at a time.',phrase:'Recall natural reading segments (not formal sentence divisions).',word:'Recall the following or preceding word.'}[state.mode];
  $('directionHelp').textContent=state.dir===1?'After: continue with the following text.':'Before: recall the preceding text.';
@@ -175,7 +182,7 @@ $('apply').addEventListener('click',()=>{
  let from=clampRange($('from'),state.from),to=clampRange($('to'),state.to);if(from>to)[from,to]=[to,from];
  $('from').value=String(from);$('to').value=String(to);configure({from,to});settingsOpen(false);
 });
-function move(step){const idx=state.cursor+step;if(idx<0||idx>=state.units.length)return;state.cursor=idx;render({animate:true})}
+function move(step){const idx=state.cursor+step;if(idx<0||idx>=state.units.length)return;state.cursor=idx;$('contextText').scrollTop=0;render({animate:true})}
 $('primary').addEventListener('click',()=>move(state.dir));
 $('back').addEventListener('click',()=>move(-state.dir));
 $('shuffle').addEventListener('click',()=>{
@@ -195,4 +202,4 @@ if(MAX!==52||VERSES.some(([arabic,english])=>!arabic?.trim()||!english?.trim()))
 reset();
 window.addEventListener('resize',()=>{if(state.mode!=='verse')render()},{passive:true});
 if(document.fonts?.ready)document.fonts.ready.then(()=>{if(state.mode!=='verse')render()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'all'}).catch(()=>{}),{once:true});

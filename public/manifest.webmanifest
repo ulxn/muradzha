@@ -1,7 +1,7 @@
 {
-  "name": "Al-Qalam • МУРАДЖА",
+  "name": "МУРАДЖА",
   "short_name": "МУРАДЖА",
-  "description": "Offline-first Al-Qalam murajaah",
+  "description": "Qur'an muraja'ah corner",
   "lang": "en",
   "start_url": "/",
   "display": "standalone",
@@ -9,14 +9,14 @@
   "theme_color": "#f7f6f3",
   "icons": [
     {
-      "src": "/assets/icons/app-192.png",
+      "src": "/assets/icons/app-192.webp",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/webp"
     },
     {
-      "src": "/assets/icons/app-512.png",
+      "src": "/assets/icons/app-512.webp",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/webp"
     }
   ]
 }
