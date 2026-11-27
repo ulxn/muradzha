@@ -73,7 +73,7 @@ export class MushafReader{
       const span=document.createElement('span'),[id,surah,ayah,word,glyph,width,marker]=w;
       const outside=surah!==this.config.surah||ayah<this.config.from||ayah>this.config.to;
       // Adjacent surahs remain visible for spatial context; only selected practice is concealed.
-      const shown=marker||outside||this.all||this.visible.has(id);
+      const shown=outside||this.all||(marker?this.visible.has(id-1):this.visible.has(id));
       span.className='qpc-word'+(marker?' qpc-marker':'')+(shown?' revealed':'');span.dataset.word=id;span.textContent=glyph;span.style.width=width*fontSize+'px';
       span.setAttribute('aria-hidden',String(!shown));if(shown)span.setAttribute('aria-label',marker?`End of verse ${surah}:${ayah}`:`${surah}:${ayah}, word ${word}`);
       if(shown&&!marker&&!outside&&!previous.has(id)&&String(this.page)===previousPage)span.classList.add('enter-word');line.append(span);
@@ -84,6 +84,7 @@ export class MushafReader{
    this.node.replaceChildren(fragment);this.node.dataset.page=String(this.page);this.node.style.setProperty('--ornament',`url("${this.index.ornament}")`);
    const right=this.page%2===0;this.footer.innerHTML=`<span class="page-side">${right?'':bookIcon(false)}</span><span>${this.page}</span><span class="page-side">${right?bookIcon(true):''}</span>`;this.footer.setAttribute('aria-label',`Page ${this.page}, ${right?'right':'left'}`);
    this.status.hidden=true;this.busy=false;this.node.style.opacity='1';this.node.setAttribute('aria-busy','false');this.fit();this.onChange(this);
+   this.followReading(previousPage);
    // Bound decoded-font memory; HTTP/SW cache retains the downloaded bytes.
    while(this.fonts.size>6){const k=[...this.fonts.keys()].find(k=>k!==this.page);document.fonts.delete(this.fonts.get(k));this.fonts.delete(k)}
   }catch(error){
@@ -91,6 +92,21 @@ export class MushafReader{
    const label=document.createElement('span');label.textContent='The page or its font could not be loaded. Connect and retry. ';
    const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>this.render();this.status.append(label,retry);this.onChange(this);
   }
+ }
+ followReading(previousPage){
+  const changed=previousPage&&String(this.page)!==previousPage;
+  const moved=this.lastRenderedPosition!==undefined&&this.lastRenderedPosition!==this.position;
+  this.lastRenderedPosition=this.position;
+  if(matchMedia('(max-width:767px)').matches||(!changed&&!moved))return;
+  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+  if(changed){window.scrollTo({top:Math.max(0,this.viewport.getBoundingClientRect().top+window.scrollY-20),behavior});return}
+  if(this.all)return;
+  const step=this.steps[Math.max(0,this.position-1)];
+  const target=step&&this.node.querySelector(`[data-word="${step.hi}"]`);
+  if(!target)return;
+  const rect=target.getBoundingClientRect();
+  const bottom=document.querySelector('.actions').getBoundingClientRect().top-20;
+  if(rect.top<20||rect.bottom>bottom)window.scrollTo({top:Math.max(0,window.scrollY+rect.top-40),behavior});
  }
  fit(){
   if(!this.active)return;const width=this.viewport.clientWidth;let scale=width/640,available=0;
