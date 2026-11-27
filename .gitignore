@@ -10,3 +10,5 @@ Thumbs.db
 .coverage/
 .quran-staging/
 .muradzha-fixtures/
+*.zip
+*.rar

@@ -35,3 +35,16 @@ test('busy page load blocks repeated navigation; toggling display does not reset
  r.busy=false;r.configure(config(68));assert.equal(r.position,1);
 });
 test('book icon fill follows requested reversal',()=>{assert.ok(bookIcon(true).includes('M21 3h12'));assert.ok(bookIcon(false).includes('M7 3h12'))});
+test('resume reconstructs exact visible words and previous-page history',()=>{
+ for(const mode of ['verse','phrase','word']){
+  const original=reader();original.configure(config(68,mode));
+  for(let i=0;i<Math.min(80,original.steps.length);i++)original.next();
+  const resumed=reader();resumed.configure(config(68,mode));resumed.restore(original.position,original.page);
+  assert.deepEqual(resumed.visible,original.visible);assert.deepEqual(resumed.history,original.history);assert.equal(resumed.page,original.page);
+  resumed.back();original.back();assert.deepEqual(resumed.visible,original.visible);assert.equal(resumed.page,original.page);
+ }
+});
+test('invalid saved position is clamped and view-all does not become permanent',()=>{
+ const r=reader();r.restore(999999);assert.equal(r.position,r.steps.length);assert.equal(r.all,false);
+ r.restore(-4,999);assert.equal(r.position,0);assert.equal(r.page,564);
+});

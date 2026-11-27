@@ -28,7 +28,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/build/Hafs_20-678895d64d763301.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/build/app-829f1a7c8df37fee.css">
-<script type="module" src="/assets/build/app-af3db004591a7d62.js"></script>
+<script type="module" src="/assets/build/app-33d611b291453a94.js"></script>
 </head>
 <body>
 <main class="shell">
@@ -47,7 +47,7 @@
     <div class="selector-tabs" role="group" aria-label="Surah grouping"><button id="selectorTabJuz" type="button" aria-pressed="true">By Juz</button><button id="selectorTabAll" type="button" aria-pressed="false">All Surahs</button></div>
     <p id="surahError" class="selector-error" role="alert" hidden></p>
     <div id="surahResults" class="surah-results" aria-live="polite"></div>
-    <div class="selector-offline"><button id="downloadAll" type="button">Save full Qur’an for offline use</button><p id="downloadStatus" aria-live="polite">Surahs you open are cached automatically.</p></div>
+    <div class="selector-offline"><p id="cacheStatus" aria-live="polite"></p><button id="clearCache" type="button">Clear downloaded pages</button><button id="clearProgress" type="button">Reset practice progress</button><button id="downloadAll" type="button">Save full Qur’an for offline use</button><p id="downloadStatus" aria-live="polite">Surahs you open are cached automatically.</p></div>
   </section>
   <div id="settingsBackdrop" class="sheet-backdrop" hidden></div>
   <section id="settings" class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
@@ -58,12 +58,12 @@
         <div class="segment" role="group" aria-label="Practice mode"><button type="button" data-mode="word">Word</button><button type="button" data-mode="phrase">Phrase</button><button type="button" data-mode="verse">Verse</button></div>
         <p class="setting-help" id="modeHelp">Recall a complete verse at a time.</p>
       </div>
-      <div class="setting-block"><div class="setting-title"><span class="setting-label">Display mode</span></div><div class="segment" role="group" aria-label="Display mode"><button type="button" data-display="mushaf" aria-pressed="true">Mushaf</button><button type="button" data-display="ayah" aria-pressed="false">Per ayat</button></div></div><div class="setting-block">
+      <div class="setting-block">
         <div class="setting-title"><img class="icon-img" src="data:image/webp;base64,UklGRogAAABXRUJQVlA4THsAAAAvX8AXEA8wIqMxIfMf8HAb23bUSHhRSAmUIjqD0lQKJRB6Zz+hSSP6PwHh7LZU7EKJGso0WaS0+Uy7NWXqaIrSBclUU9rslilSkEwNJbpQ0Jb+wCvdpU9SaKQH/WiSMu12m4Ee9KGJPvSggcqUAtqPHjRSoZ7Cna50HgEA" alt=""><span class="setting-label">Direction</span></div>
         <div class="segment" role="group" aria-label="Recall direction"><button type="button" data-dir="-1">Before</button><button type="button" data-dir="1">After</button></div>
         <p class="setting-help" id="directionHelp">After: continue with the following text.</p>
       </div>
-      <div class="setting-block"><div class="setting-title"><span class="setting-label">Display mode</span></div><div class="segment" role="group" aria-label="Display mode"><button type="button" data-display="mushaf" aria-pressed="true">Mushaf</button><button type="button" data-display="ayah" aria-pressed="false">Per ayat</button></div></div><div class="setting-block">
+      <div class="setting-block">
         <div class="setting-title"><img class="icon-img" src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4TDoAAAAvX8AXEA8wIqMxIfMf8GDbSJKi8S7subCZ8RmsiP5PAB6s45zjJjK2otgNMQf1B3CxitwZXIvYwfME" alt=""><label class="setting-label" for="from">Verse Range</label></div>
         <div class="range-row"><input id="from" type="number" min="1" max="286" step="1" inputmode="numeric" aria-label="First verse" value="1"><span class="dash">to</span><input id="to" type="number" min="1" max="286" step="1" inputmode="numeric" aria-label="Last verse" value="52"></div>
         <p class="range-help" id="rangeHelp">Valid range: 1–52.</p><button id="apply" class="apply-btn" type="button">Apply range</button>
@@ -72,7 +72,7 @@
   </section>
   <div id="sourcesBackdrop" class="sheet-backdrop" hidden></div>
   <section id="sources" class="settings-sheet source-sheet" role="dialog" aria-modal="true" aria-labelledby="sourcesHeading" hidden>
-    <div class="settings-head"><h2 class="settings-title" id="sourcesHeading">МУРАДЖА • v2.1.0</h2><button id="sourcesClose" class="icon-btn settings-close" type="button" aria-label="Close source details"><img class="icon-img" src="data:image/webp;base64,UklGRtQAAABXRUJQVlA4TMgAAAAvX8AXEA8wIqMxIfMf8HBb27aUHMAh1A6wDDNbsoCxNEuhBMNZhnff/SlhRP8ZuG3bSO3tqcSvYNaMrbIL9soxOCnP4K98K6CvhH8Dt74R+jXc82oDXZ9Ot/C4pscOeh70K99W6Xp9AOSb8kKQ74pWEhOtJBZaWSy0slhoZbHQymKhlcVCK4sZLej7yvDvMXyv4MQKK3/aP+a9vK+vg6+Pr1uhnr7Ovv6+L75fvo++v77vhTz4nLj8lHLl82Zz6PPpc1vI84wYAA==" alt=""></button></div>
+    <div class="settings-head"><h2 class="settings-title" id="sourcesHeading">МУРАДЖА • v2.2.0</h2><button id="sourcesClose" class="icon-btn settings-close" type="button" aria-label="Close source details"><img class="icon-img" src="data:image/webp;base64,UklGRtQAAABXRUJQVlA4TMgAAAAvX8AXEA8wIqMxIfMf8HBb27aUHMAh1A6wDDNbsoCxNEuhBMNZhnff/SlhRP8ZuG3bSO3tqcSvYNaMrbIL9soxOCnP4K98K6CvhH8Dt74R+jXc82oDXZ9Ot/C4pscOeh70K99W6Xp9AOSb8kKQ74pWEhOtJBZaWSy0slhoZbHQymKhlcVCK4sZLej7yvDvMXyv4MQKK3/aP+a9vK+vg6+Pr1uhnr7Ovv6+L75fvo++v77vhTz4nLj8lHLl82Zz6PPpc1vI84wYAA==" alt=""></button></div>
     <div class="source-body">
       <div class="source-section">
         <div class="source-kicker">Scope</div>
@@ -107,7 +107,7 @@
       <div id="mushafPage" hidden></div>
       <div class="translation-row"><button id="meaningToggle" class="meaning-toggle" type="button" role="switch" aria-checked="false"><span>Translation</span><span class="toggle-status" id="meaningStatus">Off</span><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></button></div>
       <div id="meaning" class="meaning" aria-label="English translation of the meanings" hidden></div>
-      <footer class="page-footer"><button id="sourcesToggle" type="button" class="version-button" aria-haspopup="dialog" aria-controls="sources" aria-expanded="false" title="Text and translation sources">МУРАДЖА • v2.1.0</button></footer>
+      <footer class="page-footer"><button id="sourcesToggle" type="button" class="version-button" aria-haspopup="dialog" aria-controls="sources" aria-expanded="false" title="Text and translation sources">МУРАДЖА • v2.2.0</button></footer>
     </div>
   </section>
 </main>
@@ -116,7 +116,7 @@
   <button id="shuffle" type="button" class="nav-btn random" aria-label="Random position" title="Random position"><img class="icon-img" src="data:image/webp;base64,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" alt=""></button>
   <button id="clearAll" class="nav-btn" type="button" aria-label="Clear all and restart" title="Clear all" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
   <button id="viewAll" class="nav-btn" type="button" aria-label="View all" aria-pressed="false" hidden></button>
-  <button id="primary" type="button" class="nav-btn primary" aria-label="Next" title="Next"><img class="icon-img" src="data:image/webp;base64,UklGRmYBAABXRUJQVlA4TFoBAAAvX8AXEM/BqG0jQe6QWLjL8kDc896nKQ0HbSNJkktLZZc/vu8ubCNJitNrQijkQ+oEIVfmt2wjSXKyi9bmZ4BPvuSnLazXbIAgmyxd8Dh8XfxO0YAggCADAijC7TtaezTFU6AsdehBqgYQhB81TQUgKD9RxvawqaZ/aXQma3EyEUmcScWYqbpMGZWdBzt2G+9/3+lc84MjN5IUqWaaBpeZmZk3//+ypVMed6SI/jNs2zaSLfW7myAjICNUYY8HYfcBxRyLRWGLJ7OXsgtXvChci27cjmhR7/Ow1+qwInKfBuNejxhlN2G7RY1gFXW4eWZ9MOTEeyhS4sabUb02E83JutR+M04PnP9Y3CrNj+SOlLG4VN3Hh344h2b0WnSj3iuT/Ak+s+P0DCPkKnbNH7yK30vZDX9JOhf6Je1c6Ie8c6EBr8DzRTf5lJZdSi3gY+mJgLkK9DWCrFIB" alt=""></button>
+  <button id="primary" type="button" class="nav-btn" aria-label="Next" title="Next"><img class="icon-img" src="data:image/webp;base64,UklGRmYBAABXRUJQVlA4TFoBAAAvX8AXEM/BqG0jQe6QWLjL8kDc896nKQ0HbSNJkktLZZc/vu8ubCNJitNrQijkQ+oEIVfmt2wjSXKyi9bmZ4BPvuSnLazXbIAgmyxd8Dh8XfxO0YAggCADAijC7TtaezTFU6AsdehBqgYQhB81TQUgKD9RxvawqaZ/aXQma3EyEUmcScWYqbpMGZWdBzt2G+9/3+lc84MjN5IUqWaaBpeZmZk3//+ypVMed6SI/jNs2zaSLfW7myAjICNUYY8HYfcBxRyLRWGLJ7OXsgtXvChci27cjmhR7/Ow1+qwInKfBuNejxhlN2G7RY1gFXW4eWZ9MOTEeyhS4sabUb02E83JutR+M04PnP9Y3CrNj+SOlLG4VN3Hh344h2b0WnSj3iuT/Ak+s+P0DCPkKnbNH7yK30vZDX9JOhf6Je1c6Ie8c6EBr8DzRTf5lJZdSi3gY+mJgLkK9DWCrFIB" alt=""></button>
 </nav>
 </body>
 </html>

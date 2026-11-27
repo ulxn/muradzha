@@ -8,7 +8,7 @@ const version=JSON.parse(readFileSync('package.json','utf8')).version;
 const index=JSON.parse(text('quran/index.json'));
 const html=text('index.html'),css=text('assets/app.css'),js=text('assets/app.js'),sw=text('sw.js');
 const pkg=JSON.parse(readFileSync('package.json','utf8'));
-assert.equal(version,'2.1.0');
+assert.equal(version,'2.2.0');
 assert.equal(index.format,2);assert.equal(index.totalAyahs,6236);
 assert.equal(index.surahs.length,114);assert.equal(index.juz.length,30);
 assert.equal(index.source?.translation,'QuranEnc english_saheeh');
@@ -51,7 +51,7 @@ assert.equal(occ.get('2:141'),1);assert.equal(occ.get('2:142'),2);assert.equal(o
 assert.equal(occ.get('68:1'),29);assert.equal(occ.get('78:1'),30);
 for(const v of ['<title>МУРАДЖА</title>','<meta name="description" content="Qur\'an muraja\'ah corner">','<meta property="og:image" content="https://muradzha.pages.dev/assets/meta/og-preview.jpg">','id="surahToggle"','id="selectorTabJuz"','id="selectorTabAll"','id="surahSearch"','id="surahResults"','id="downloadAll"','id="sourcesHeading">МУРАДЖА • v'+version,'id="contextText" class="arabic-stage arabic"','id="sourcesToggle"'])assert.ok(html.includes(v),'Missing UI/metadata '+v);
 for(const str of ['KFGQPC Uthmanic Hafs v20','114 surahs','6,236','QuranEnc english_saheeh'])assert.ok(html.includes(str));
-for(const str of ['from \'./quran-index.js\'','muradzha-practice-v2','al-qalam-murojaah-v1','function drawSelector()','function openSurah(','function phrases(','function fits(','fetch(s.path','state.juz','reset();drawSelector()'])assert.ok(js.includes(str),'App regression '+str);
+for(const str of ['from \'./quran-index.js\'','muradzha-practice-v2','al-qalam-murojaah-v1','function drawSelector()','function openSurah(','function phrases(','function fits(','fetch(s.path','state.juz'])assert.ok(js.includes(str),'App regression '+str);
 assert.match(js,/function\s+makeMeaning\s*\(/,'Translation renderer must exist');
 assert.ok(css.includes('.surah-toggle')&&css.includes('.juz-group')&&css.includes('.verse-number::before'));
 assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));

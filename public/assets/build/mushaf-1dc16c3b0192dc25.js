@@ -25,6 +25,12 @@ export class MushafReader{
   this.config={...config};this.key=key;this.steps=makeSteps(this.index,config);this.reset(false);
  }
  reset(render=true){this.position=0;this.visible.clear();this.history=[];this.all=false;this.page=this.steps[0]?.page||1;this.savedPage=this.page;if(render&&this.active)this.render()}
+ restore(position,page){
+  this.reset(false);this.position=Math.max(0,Math.min(this.steps.length,Number.isInteger(position)?position:0));
+  for(const s of this.steps.slice(0,this.position)){this.history.push(this.page);for(let i=s.lo;i<=s.hi;i++)this.visible.add(i);this.page=s.page}
+  if(Number.isInteger(page)&&page>=this.firstPage&&page<=this.lastPage)this.page=page;
+  this.savedPage=this.page;
+ }
  setActive(value){this.active=value;if(!value){this.generation++;this.busy=false;this.viewport.hidden=true;this.footer.hidden=true;this.status.hidden=true}else{this.viewport.hidden=false;this.footer.hidden=false}}
  next(){if(this.busy)return;if(this.all){if(this.page<this.lastPage){this.page++;this.render()}return}if(this.position>=this.steps.length)return;this.history.push(this.page);const s=this.steps[this.position++];for(let i=s.lo;i<=s.hi;i++)this.visible.add(i);this.page=s.page;this.render()}
  back(){if(this.busy)return;if(this.all){if(this.page>this.firstPage){this.page--;this.render()}return}if(!this.position)return;const s=this.steps[--this.position];for(let i=s.lo;i<=s.hi;i++)this.visible.delete(i);this.page=this.history.pop()??this.page;this.render()}
