@@ -36,3 +36,13 @@ test('default fetch keeps its browser global receiver',async()=>{
   assert.equal(await (await dl.fetcher('/a')).text(),'a');
  }finally{globalThis.fetch=original;}
 });
+test('downloads complete page dependencies before unrelated assets',()=>{
+ const d=new OfflineDownload({assets:[['/unrelated','x'],['/font','y'],['/page','z']],groups:[['/page','/font']],onProgress(){}});
+ assert.deepEqual(d.assets.map(a=>a[0]),['/page','/font','/unrelated']);
+});
+test('pause aborts an in-flight request and returns a resumable state',async()=>{
+ let entered;const ready=new Promise(r=>entered=r);
+ const t=setup((_p,{signal})=>new Promise((_resolve,reject)=>{entered();signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')))}));
+ const task=t.dl.start();await ready;t.dl.pause();const result=await task;
+ assert.match(result.error,/Paused/);assert.equal(t.reports.at(-1).running,false);
+});

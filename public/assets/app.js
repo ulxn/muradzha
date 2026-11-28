@@ -405,12 +405,12 @@ async function openSurah(number,opts={}){
 let downloadRunning=false;
 const downloadKey='muradzha-offline-request-v1';
 const offlineGroups=MUSHAF_INDEX.pages.map((p,i)=>[p.path,p.font,MUSHAF_INDEX.ornament,...new Set(MUSHAF_INDEX.verses.filter(v=>v[4]<=i+1&&v[5]>=i+1).map(v=>SURAH_BY_ID.get(v[0]).path))]);
-const downloader=new OfflineDownload({groups:offlineGroups,assets:[...QURAN_INDEX.surahs.map(s=>[s.path,s.hash]),...MUSHAF_INDEX.assets],onProgress:({done,total,pages,running,failed,error})=>{
- downloadRunning=running;$('downloadAll').disabled=running;
+const downloader=new OfflineDownload({groups:offlineGroups,assets:[...QURAN_INDEX.surahs.map(s=>[s.path,s.hash]),...MUSHAF_INDEX.assets],onProgress:({done,total,pages,running,failed,error,phase})=>{
+ downloadRunning=running;$('downloadAll').disabled=false;
  $('downloadProgress').hidden=false;$('downloadProgress').max=604;$('downloadProgress').value=pages;
  $('cacheStatus').hidden=true;
- $('downloadStatus').textContent=`${pages}/604 mushaf pages saved`+(!running&&(failed||error)?` · ${error||'Paused. Retry to continue.'}`:'');
- $('downloadAll').textContent=failed||error?'Retry offline download':'Save full Qur’an for offline use';
+ $('downloadStatus').textContent=`${pages}/604 mushaf pages saved`+(running?` · ${phase}`:'')+(!running&&(failed||error)?` · ${error||'Paused. Retry to continue.'}`:'');
+ $('downloadAll').textContent=running?'Pause download':failed||error?'Resume download':pages===604?'Check offline download':'Save full Qur’an for offline use';
  if(!running&&done===total){writeStored(downloadKey,{pending:false});updateCacheStatus();}
 }});
 async function startDownload(){
@@ -418,7 +418,7 @@ async function startDownload(){
  writeStored(downloadKey,{pending:true});
  await downloader.start();
 }
-$('downloadAll').addEventListener('click',startDownload);
+$('downloadAll').addEventListener('click',()=>{if(downloadRunning){writeStored(downloadKey,{pending:false});downloader.pause();$('downloadAll').textContent='Pausing…';}else startDownload()});
 window.addEventListener('online',()=>{if(readStored(downloadKey).pending)startDownload()});
 window.addEventListener('load',()=>{if(readStored(downloadKey).pending)startDownload()},{once:true});
 
@@ -494,7 +494,7 @@ for(const event of ['pointerdown','keydown','input'])document.addEventListener(e
 navigator.serviceWorker?.addEventListener('controllerchange',()=>{
  if(!controlledAtStart){controlledAtStart=true;return}
  if(reloading)return;reloading=true;
- const reload=()=>{if(navigating||mushaf.busy||Date.now()-lastInteraction<1500){setTimeout(reload,500);return}save();location.reload()};reload();
+ const reload=()=>{if(downloadRunning||navigating||mushaf.busy||Date.now()-lastInteraction<1500){setTimeout(reload,500);return}save();location.reload()};reload();
 });
 function snapshot(){
  const current=MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[1]===mushaf.verse);
