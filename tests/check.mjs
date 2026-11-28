@@ -8,7 +8,7 @@ const version=JSON.parse(readFileSync('package.json','utf8')).version;
 const index=JSON.parse(text('quran/index.json'));
 const html=text('index.html'),css=text('assets/app.css'),js=text('assets/app.js'),sw=text('sw.js');
 const pkg=JSON.parse(readFileSync('package.json','utf8'));
-assert.equal(version,'2.2.2');
+assert.equal(version,'3.0.0');
 assert.equal(index.format,2);assert.equal(index.totalAyahs,6236);
 assert.equal(index.surahs.length,114);assert.equal(index.juz.length,30);
 assert.equal(index.source?.translation,'QuranEnc english_saheeh');
