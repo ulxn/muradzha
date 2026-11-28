@@ -136,3 +136,33 @@ body[data-display="mushaf"] .actions{grid-template-columns:1fr 58px 58px 1fr}
 .library{max-width:820px;margin:0 auto;animation:library-enter .22s ease-out}.library-tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:24px}.library-tabs button{flex:1;padding:16px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:inherit}.library-tabs button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:600}.library .surah-row{width:100%}.library .surah-search{margin-bottom:20px}.library-heading{font-size:14px;margin:28px 0 12px;color:var(--muted)}.library-empty{color:var(--muted);padding:20px 0}.library-entry{display:flex;flex-direction:column;gap:5px;padding:20px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-decoration:none;text-align:left;color:var(--ink);font:inherit;width:100%}.library-entry span,.library-entry small{color:var(--muted);font-size:13px}.library-entry:hover{background:var(--soft)}.bookmark-entry{display:flex;align-items:center}.title-chevron{display:none}.library-back{margin-right:10px}.library-open .session,.library-open .actions,.library-open #settingsToggle,.library-open #surahLabel,.library-open .library-back{display:none!important}.library-open .shell{max-width:900px}.library-open .surah-toggle{cursor:default}.library-open .top{margin-bottom:20px}body[data-display="mushaf"] .actions{grid-template-columns:1fr 48px 48px 48px 1fr}body[data-display="ayah"] #bookmarkPage{display:none}#bookmarkPage svg{width:24px;height:24px}#bookmarkPage[aria-pressed="true"]{color:#946500}#bookmarkPage[aria-pressed="true"] svg{fill:currentColor}html[data-theme="dark"] #bookmarkPage[aria-pressed="true"]{color:#f2c45c}#back,#primary{background:var(--ink);color:var(--bg)}#back .icon-img,#primary .icon-img{filter:brightness(0) invert(1)}html[data-theme="dark"] #back .icon-img,html[data-theme="dark"] #primary .icon-img{filter:brightness(0)}@keyframes library-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.library{animation:none}}@media(max-width:580px){body[data-display="mushaf"] .actions{grid-template-columns:1fr 42px 42px 42px 1fr;gap:6px}.library-entry{padding:17px 8px}}
 @media(max-width:767px){body[data-display="mushaf"] .content{padding-top:10px}body[data-display="mushaf"] .context-meta{margin-bottom:8px;font-size:10px}body[data-display="mushaf"] .session{flex:initial}body[data-display="mushaf"] .translation-row{margin-top:12px}}
 @media(max-width:580px){.site-title{font-size:clamp(17px,4.5vw,23px)}.surah-toggle{flex-wrap:wrap;gap:0 .2em}.surah-toggle #surahLabel{white-space:normal}.brand-label{font-size:.85em}body[data-display="mushaf"] .actions{grid-template-columns:1fr 42px 42px 42px 1fr}}
+
+/* Library layout: one full-width list, with shared gutters and row alignment. */
+body.library-open .shell{width:100%;max-width:none;padding:0 0 max(24px,env(safe-area-inset-bottom));}
+.library-open .top{margin:0;padding:20px clamp(16px,3vw,40px) 12px;min-height:76px;align-items:center}
+.library-open .top-actions{position:static}
+.library-open .site-title{padding-right:0}
+.library{width:100%;max-width:none;margin:0;background:var(--surface)}
+.library-tabs{margin:0;border-bottom:1px solid var(--line);background:var(--bg)}
+.library-tabs button{padding:18px 12px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;border-bottom-width:3px}
+.library-tabs button[aria-pressed="true"]{color:#956710;border-color:#b58126}
+html[data-theme="dark"] .library-tabs button[aria-pressed="true"]{color:#dfb661;border-color:#dfb661}
+.library .surah-search{display:block;width:calc(100% - 32px);margin:12px 16px;border-radius:8px}
+.library-heading{display:flex;justify-content:space-between;align-items:center;margin:0;padding:13px clamp(16px,3vw,40px);background:var(--soft);font-size:14px;font-weight:400;color:var(--muted)}
+.library-surah-row,.library .library-entry{display:grid;grid-template-columns:42px minmax(0,1fr) 44px;align-items:center;gap:18px;width:100%;padding:22px clamp(16px,3vw,40px);border:0;border-radius:0;background:var(--surface);text-align:left;text-decoration:none;color:var(--ink);min-height:92px}
+.library-surah-row:hover,.library .library-entry:hover{background:var(--note)}
+.library-number{font-size:23px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.library-caption{display:flex;flex-direction:column;min-width:0;gap:5px}
+.library-caption strong{font-size:17px;font-weight:450;line-height:1.4;color:var(--ink)}
+.library .library-subtitle{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted);line-height:1.4}
+.library .library-page{font-size:14px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.library .recent-detail{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+.bookmark-symbol{display:grid;place-items:center;color:var(--ink)}
+.bookmark-symbol svg{width:24px;height:28px}
+.bookmark-entry{position:relative;padding-right:42px;background:var(--surface)}
+.bookmark-entry>.icon-btn{position:absolute;right:8px;width:30px;height:36px;border:0;box-shadow:none;background:transparent;color:var(--muted)}
+.library-empty{margin:0;padding:24px clamp(16px,3vw,40px)}
+.revelation-icon{display:inline-block;width:24px;height:20px;background:currentColor;flex:none;mask-image:url('/assets/icons/revelation.png');mask-size:48px 16px;mask-repeat:no-repeat;mask-position:left center}
+.revelation-icon.madani{mask-position:right center}
+body:not(.library-open) .top{margin-bottom:12px}
+@media(max-width:580px){body:not(.library-open) .top{min-height:58px;padding-bottom:10px;margin-bottom:10px}.library-open .top{padding:16px 16px 8px;min-height:64px}.library-surah-row,.library .library-entry{gap:12px;grid-template-columns:32px minmax(0,1fr) 34px;padding:20px 16px}.library-caption strong{font-size:16px}.library-number{font-size:22px}.library .library-subtitle{font-size:13px}}

@@ -472,6 +472,27 @@ function showLibrary(push=true){
  document.querySelector('.brand-label').textContent='МУРАДЖА';document.title='МУРАДЖА';
  drawLibrary();window.scrollTo({top:0,behavior:'instant'});
 }
+// Revelation classification: Tanzil, https://tanzil.net/docs/revelation_order.
+const medinanSurahs=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+const versePage=(surah,ayah=1)=>MUSHAF_INDEX.verses.find(v=>v[0]===surah&&v[1]===ayah)?.[4]||1;
+const verseJuz=(surah,ayah=1)=>SURAH_BY_ID.get(surah)?.juz.find(j=>ayah>=j.from&&ayah<=j.to)?.juz||1;
+function librarySurahRow(s,section){
+ const b=selectorRow(s,section);b.className='library-surah-row';b.replaceChildren();
+ const page=versePage(s.number,section?.from||1),caption=make('span','library-caption');
+ caption.append(make('strong','',`Surah ${s.name}`));
+ const sub=make('span','library-subtitle'),icon=make('span','revelation-icon '+(medinanSurahs.has(s.number)?'madani':'makki'));
+ icon.setAttribute('role','img');icon.setAttribute('aria-label',medinanSurahs.has(s.number)?'Madani':'Makki');icon.title=medinanSurahs.has(s.number)?'Madani':'Makki';
+ sub.append(icon,make('span','',`${s.ayahs} verses`));
+ if(section&&section.from>1)sub.append(make('span','',` · from ayah ${section.from}`));
+ caption.append(sub);b.append(make('span','library-number',s.number),caption,make('span','library-page',page));return b;
+}
+function bookmarkContent(node,{name,page,juz,detail,recent=false}){
+ const icon=make('span','bookmark-symbol');icon.setAttribute('aria-hidden','true');
+ icon.innerHTML=recent?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h14v20H5z"/><path d="M9 2h6v10l-3-2-3 2Z" fill="var(--surface)"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12v20l-6-4-6 4Z"/></svg>';
+ const caption=make('span','library-caption');caption.append(make('strong','',name),make('span','library-subtitle',`Page ${page}, Juz’ ${juz}`));
+ if(detail)caption.append(make('small','recent-detail',detail));
+ node.append(icon,caption,make('span','library-page',page));
+}
 function drawLibrary(){
  const panel=$('libraryResults');panel.replaceChildren();
  $$('[data-library-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.libraryTab===libraryTab)));
@@ -479,7 +500,11 @@ function drawLibrary(){
  if(libraryTab==='surahs'){
   const query=fold($('librarySearch').value);
   const found=QURAN_INDEX.surahs.filter(s=>fold(`${s.number} ${s.name} ${s.arabic}`).includes(query));
-  for(const s of found)panel.append(selectorRow(s,null));
+  if(query){for(const s of found)panel.append(librarySurahRow(s,null));}
+  else for(const juz of QURAN_INDEX.juz){
+   const heading=make('h2','library-heading',`Juz’ ${juz.number}`);heading.append(make('span','',versePage(juz.start[0],juz.start[1])));panel.append(heading);
+   for(const item of juz.items){const s=SURAH_BY_ID.get(item.surah);panel.append(librarySurahRow(s,{...item,juz:juz.number}));}
+  }
   if(!found.length)panel.append(make('p','selector-empty','No matching surah.'));
   return;
  }
@@ -487,8 +512,7 @@ function drawLibrary(){
  if(!recent.length)panel.append(make('p','library-empty','Your last three pages will appear here.'));
  for(const entry of recent){
   const a=make('a','library-entry');a.href=entry.resumePath;
-  a.append(make('strong','',`${SURAH_BY_ID.get(entry.surah).name} · Ayah ${entry.ayah}`));
-  a.append(make('span','',`Page ${entry.page} · ${entry.mode} practice · Step ${entry.display==='mushaf'?entry.mushafPosition:entry.cursor+1}`),make('small','',entry.resumePath));
+  bookmarkContent(a,{name:`Surah ${SURAH_BY_ID.get(entry.surah).name}`,page:entry.page,juz:verseJuz(entry.surah,entry.ayah),detail:`Ayah ${entry.ayah} · ${entry.mode} · ${entry.resumePath}`,recent:true});
   a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();resumeEntry(entry).catch(showLoadError)});panel.append(a);
  }
  panel.append(make('h2','library-heading','Page bookmarks'));
@@ -497,7 +521,7 @@ function drawLibrary(){
   const verses=MUSHAF_INDEX.verses.filter(v=>v[4]<=page&&v[5]>=page),v=verses[0];
   const names=[...new Set(verses.map(v=>SURAH_BY_ID.get(v[0]).name))].join(' / ');
   const row=make('div','bookmark-entry'),b=make('button','library-entry');
-  b.append(make('strong','',`Page ${page}`),make('span','',names));
+  bookmarkContent(b,{name:'Surah '+names,page,juz:verseJuz(v[0],v[1])});
   b.onclick=()=>{state.display='mushaf';openSurah(v[0],{page}).catch(showLoadError)};
   const remove=make('button','icon-btn','×');remove.setAttribute('aria-label',`Remove page ${page} bookmark`);
   remove.onclick=()=>{bookmarks=bookmarks.filter(p=>p!==page);saveLibrary();drawLibrary()};

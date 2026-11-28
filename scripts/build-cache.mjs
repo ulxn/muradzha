@@ -66,7 +66,7 @@ for(const [re,val] of replacements){if(!re.test(html))throw Error('Missing build
 await writeFile(pagePath,html);
 const error=join(pub,'404.html');await writeFile(error,(await readFile(error,'utf8')).replace(/МУРАДЖА • v\d+\.\d+\.\d+/g,'МУРАДЖА • v'+version));
 const manifest=await readFile(join(pub,'manifest.webmanifest'));
-const icons=await Promise.all(['/assets/icons/app-192.png','/assets/icons/app-512.png'].map(async p=>[p,digest(await readFile(join(pub,p.slice(1))))]));
+const icons=await Promise.all(['/assets/icons/app-192.png','/assets/icons/app-512.png','/assets/icons/revelation.png'].map(async p=>[p,digest(await readFile(join(pub,p.slice(1))))]));
 // Default Al-Qalam is part of shell; other 113 surahs are fetched/cached on demand.
 const defaultSurah=index.surahs[67];
 const shell=[['/',digest(html)],...emitted,[defaultSurah.path,defaultSurah.hash],...icons,['/manifest.webmanifest',digest(manifest)]];
