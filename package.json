@@ -1,7 +1,7 @@
 {
   "name": "muradzha",
   "private": true,
-  "version": "3.2.0",
+  "version": "3.2.1",
   "type": "module",
   "scripts": {
     "prepare:quran": "node scripts/prepare-quran.mjs",

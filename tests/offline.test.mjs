@@ -11,14 +11,20 @@ function setup(fetcher,putError=false){
  return {dl,saved,reports,get puts(){return puts}};
 }
 test('retry only failed files, verify cache, and deduplicate concurrent starts',async()=>{
- let attempts=0;const t=setup(async p=>{attempts++;if(p==='/b'&&attempts<3)throw Error('network');return new Response(p.slice(1))});
+ let attempts=0;const t=setup(async p=>{attempts++;if(p.startsWith('/b?')&&attempts<3)throw Error('network');return new Response(p.split('?')[0].slice(1))});
  const first=t.dl.start();assert.equal(t.dl.start(),first);assert.equal((await first).done,2);assert.equal(t.puts,2);
  const before=attempts;await t.dl.start();assert.equal(attempts,before);assert.equal(t.reports.at(-1).running,false);
 });
 test('corrupt bytes never count as downloaded and a later retry completes',async()=>{
- let corrupt=true;const t=setup(async p=>new Response(corrupt?'wrong':p.slice(1)));
+ let corrupt=true;const t=setup(async p=>new Response(corrupt?'wrong':p.split('?')[0].slice(1)));
  assert.equal((await t.dl.start()).failed,2);assert.equal(t.puts,0);corrupt=false;assert.equal((await t.dl.start()).done,2);
 });
 test('storage failure is reported, never a false success',async()=>{
- const t=setup(async p=>new Response(p.slice(1)),true);const result=await t.dl.start();assert.equal(result.done,0);assert.match(result.error,/Storage full/);assert.equal(t.reports.at(-1).running,false);
+ const t=setup(async p=>new Response(p.split('?')[0].slice(1)),true);const result=await t.dl.start();assert.equal(result.done,0);assert.match(result.error,/Storage full/);assert.equal(t.reports.at(-1).running,false);
+});
+test('page counter requires every dependency to be stored and verified',async()=>{
+ const t=setup(async p=>new Response(p.split('?')[0].slice(1)));
+ t.dl.groups=[['/a','/b']];await t.dl.start();
+ assert.equal(t.reports.find(r=>r.done===1).pages,0);
+ assert.equal(t.reports.at(-1).pages,1);
 });
