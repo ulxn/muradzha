@@ -37,14 +37,15 @@ $('theme').addEventListener('click',()=>setTheme(document.documentElement.datase
 // Mutually exclusive, keyboard-accessible floating dialogs.
 let activeDialog=null;
 function toggleDialog(kind,open){
- const panel=$(kind),backdrop=$(kind+'Backdrop'),trigger=$({settings:'settingsToggle',sources:'sourcesToggle',selector:'surahToggle'}[kind]);
+ const panel=$(kind),backdrop=$(kind+'Backdrop'),trigger=$(kind==='sources'&&libraryOpen?'infoToggle':{settings:'settingsToggle',sources:'sourcesToggle',selector:'surahToggle'}[kind]);
  if(open&&activeDialog&&activeDialog!==kind)toggleDialog(activeDialog,false);
  const wasOpen=!panel.hidden;
  panel.hidden=!open;backdrop.hidden=!open;
  trigger.setAttribute('aria-expanded',String(open));
+ if(kind==='sources')for(const id of ['infoToggle','sourcesToggle'])$(id).setAttribute('aria-expanded',String(open));
  activeDialog=open?kind:(activeDialog===kind?null:activeDialog);
  document.body.classList.toggle('sheet-open',!!activeDialog);
- if(open&&kind==='selector')updateCacheStatus();
+ if(open&&(kind==='selector'||kind==='sources'))updateCacheStatus();
  if(open&&!wasOpen)(kind==='selector'?$('surahSearch'):$(kind+'Close')).focus();
  if(!open&&wasOpen&&panel.contains(document.activeElement))trigger.focus();
 }
@@ -53,6 +54,7 @@ $('settingsToggle').addEventListener('click',()=>settingsOpen($('settings').hidd
 $('settingsClose').addEventListener('click',()=>settingsOpen(false));
 $('settingsBackdrop').addEventListener('click',()=>settingsOpen(false));
 $('sourcesToggle').addEventListener('click',()=>toggleDialog('sources',$('sources').hidden));
+$('infoToggle').addEventListener('click',()=>toggleDialog('sources',$('sources').hidden));
 $('sourcesClose').addEventListener('click',()=>toggleDialog('sources',false));
 $('sourcesBackdrop').addEventListener('click',()=>toggleDialog('sources',false));
 $('surahToggle').addEventListener('click',()=>showLibrary());
@@ -414,16 +416,28 @@ async function updateCacheStatus(){
   const names=(await caches.keys()).filter(n=>n.startsWith('muradzha-'));
   const paths=new Set((await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(r=>new URL(r.url).pathname)))).flat());
   const count=MUSHAF_INDEX.pages.filter(p=>paths.has(p.path)&&paths.has(p.font)).length;
+  if(libraryOpen){$('cacheStatus').textContent=`${count}/604 mushaf pages saved on this device`;return;}
   const current=MUSHAF_INDEX.pages[mushaf.page-1];
   const ready=paths.has('/')&&paths.has(SURAH_BY_ID.get(state.surah).path)&&(state.display!=='mushaf'||paths.has(current.path)&&paths.has(current.font));
   $('cacheStatus').textContent=`${ready?'Current view ready offline':'Current view not fully saved'} · ${count}/604 pages saved`;
  }catch{$('cacheStatus').textContent='Offline storage unavailable'}
 }
 $('clearCache').addEventListener('click',async()=>{
+ if(downloadRunning||!confirm('Clear downloaded pages? Your bookmarks and practice progress will be kept.'))return;
+ try{
  const names=(await caches.keys()).filter(n=>n==='muradzha-quran-v2');
  await Promise.all(names.map(n=>caches.delete(n)));prefetched.clear();await updateCacheStatus();
+ }catch{$('cacheStatus').textContent='Could not clear downloaded pages. Please retry.'}
 });
-$('clearProgress').addEventListener('click',()=>{reset();updateCacheStatus()});
+$('clearProgress').addEventListener('click',()=>{
+ if(!confirm('Reset practice progress and recent pages? Page bookmarks will be kept.'))return;
+ practiceAnchor=null;recent=[];saveLibrary();
+ try{localStorage.removeItem(storeKey)}catch{}
+ for(const key of ['cursor','mushafPosition','mushafPage','resumePath'])delete stored[key];
+ if(libraryOpen){if(VERSES.length){buildUnits();mushaf.reset(false)}drawLibrary();}
+ else reset();
+ updateCacheStatus();
+});
 window.addEventListener('pagehide',save);
 window.addEventListener('popstate',()=>{const r=parseRoute();if(r){state.display=r.display;openSurah(r.surah,{ayah:r.ayah}).catch(showLoadError)}else showLibrary(false)});
 let touchStart=null;
