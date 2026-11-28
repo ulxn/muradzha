@@ -1,6 +1,6 @@
 // A bounded queue, independent of the settings panel. Cache writes are awaited.
 export class OfflineDownload {
- constructor({assets,groups=[],onProgress,cacheStorage=globalThis.caches,fetcher=globalThis.fetch,crypto=globalThis.crypto,delay=ms=>new Promise(r=>setTimeout(r,ms))}){
+ constructor({assets,groups=[],onProgress,cacheStorage=globalThis.caches,fetcher=globalThis.fetch?.bind(globalThis),crypto=globalThis.crypto,delay=ms=>new Promise(r=>setTimeout(r,ms))}){
   Object.assign(this,{assets:[...new Map(assets)],groups,onProgress,cacheStorage,fetcher,crypto,delay});this.task=null;
  }
  start(){if(this.task)return this.task;this.task=this.run().finally(()=>{this.task=null});return this.task;}
@@ -32,11 +32,13 @@ export class OfflineDownload {
        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
        try{
         const response=await this.fetcher(path+'?offline-download='+hash,{signal:controller.signal,cache:attempt?'reload':'default'});
-        if(!await this.valid(response,hash))throw Error('Incomplete or invalid file');
+        if(!response.ok)throw Error('Server returned HTTP '+response.status);
+        if(!await this.valid(response,hash))throw Error('File verification failed');
         try{await cache.put(path,response);}catch(e){storageFailed=true;throw e;}
         saved=true;
        }catch(e){
         if(storageFailed)throw e;
+        if(attempt===4)error=e?.name==='AbortError'?'Connection timed out. Retry to continue.':String(e?.message||'Download interrupted');
         if(attempt<4)await this.delay(500*2**attempt);
        }finally{clearTimeout(timer);}
       }

@@ -28,3 +28,11 @@ test('page counter requires every dependency to be stored and verified',async()=
  assert.equal(t.reports.find(r=>r.done===1).pages,0);
  assert.equal(t.reports.at(-1).pages,1);
 });
+test('default fetch keeps its browser global receiver',async()=>{
+ const original=globalThis.fetch;
+ try{
+  globalThis.fetch=function(){assert.equal(this,globalThis);return Promise.resolve(new Response('a'))};
+  const dl=new OfflineDownload({assets:[],onProgress(){}});
+  assert.equal(await (await dl.fetcher('/a')).text(),'a');
+ }finally{globalThis.fetch=original;}
+});
