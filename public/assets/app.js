@@ -194,7 +194,7 @@ const mushaf=new MushafReader({index:MUSHAF_INDEX,viewport:$('mushafViewport'),p
  $('surahSubline').textContent=`Juz ${currentJuz||state.juz||1}`+(reader.page===564?' • ¼ Hizb 57':reader.page===566?' • ½ Hizb 57':'');
  $('back').disabled=reader.busy||(!reader.canBack&&state.surah===1);$('primary').disabled=reader.busy||(!reader.canNext&&state.surah===114);$('clearAll').disabled=reader.busy;$('viewAll').disabled=reader.busy;
  $('viewAll').innerHTML=eyeIcon(reader.all);$('viewAll').setAttribute('aria-pressed',String(reader.all));$('viewAll').setAttribute('aria-label',reader.all?'Hide all and resume practice':'View all');
- makeMeaning(reader.verse);if(!reader.busy){syncLocation();save();if(reader.node.dataset.page===String(reader.page)){recordRecent();syncBookmark();}prefetchNext();restoreScroll();}
+ makeMeaning(reader.verse);if(!reader.busy){syncLocation();save();if(reader.node.dataset.page===String(reader.page)){recordRecent();syncBookmark();}prefetchNext();restoreScroll();window.finishMuradzhaBoot?.();}
 }});
 function syncDisplay(){
  const isMushaf=state.display==='mushaf';document.body.dataset.display=state.display;
@@ -235,6 +235,7 @@ function render(opts={}){
  $('back').disabled=progress===0&&(state.dir===1?state.surah===1:state.surah===114);$('primary').disabled=progress===n-1&&(state.dir===1?state.surah===114:state.surah===1);
  renderArabic({animate:!!opts.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches});
  makeMeaning();syncLocation();save();recordRecent();restoreScroll();
+ Promise.resolve(document.fonts?.ready).then(()=>window.finishMuradzhaBoot?.());
 }
 function reset(){if(!VERSES.length)return;buildUnits();mushaf.key=null;render()}
 function configure(settings){
@@ -348,6 +349,7 @@ $('selectorTabAll').addEventListener('click',()=>{selectorTab='all';drawSelector
 $('selectorTabJuz').addEventListener('click',()=>{selectorTab='juz';drawSelector()});
 $('surahSearch').addEventListener('input',drawSelector);
 function showLoadError(error){
+ if(document.documentElement.hasAttribute('data-boot'))showLibrary(false);
  const notice=$('libraryError');if(notice){notice.hidden=false;notice.textContent=String(error?.message||error);}
  $('surahToggle').removeAttribute('aria-busy');
  if(!VERSES.length){$('contextRef').textContent='Unable to load Qur’an';$('contextText').textContent='Open the Surah selector and try again when connected.';}
@@ -457,22 +459,6 @@ async function updateCacheStatus(){
   $('cacheStatus').textContent=`${ready?'Current view ready offline':'Current view not fully saved'} · ${count}/604 pages saved`;
  }catch{$('cacheStatus').textContent='Offline storage unavailable'}
 }
-$('clearCache').addEventListener('click',async()=>{
- if(downloadRunning||!confirm('Clear downloaded pages? Your bookmarks and practice progress will be kept.'))return;
- try{
- const names=(await caches.keys()).filter(n=>n==='muradzha-quran-v2');
- await Promise.all(names.map(n=>caches.delete(n)));writeStored(downloadKey,{pending:false});$('cacheStatus').hidden=false;$('downloadProgress').hidden=true;$('downloadStatus').textContent='Downloaded pages cleared.';prefetched.clear();await updateCacheStatus();
- }catch{$('cacheStatus').textContent='Could not clear downloaded pages. Please retry.'}
-});
-$('clearProgress').addEventListener('click',()=>{
- if(!confirm('Reset practice progress and recent pages? Page bookmarks will be kept.'))return;
- practiceAnchor=null;mushaf.all=false;preferred.showAll=false;recent=[];saveLibrary();
- try{localStorage.removeItem(storeKey)}catch{}
- for(const key of ['cursor','mushafPosition','mushafPage','resumePath','showAll','practiceAnchor'])delete stored[key];
- if(libraryOpen){if(VERSES.length){buildUnits();mushaf.reset(false)}drawLibrary();}
- else reset();
- save();updateCacheStatus();
-});
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveView,150)},{passive:true});
 window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -521,7 +507,7 @@ function showLibrary(push=true){
  if(push&&location.pathname!=='/')history.pushState(null,'','/');
  document.body.classList.add('library-open');$('library').hidden=false;
  document.querySelector('.brand-label').textContent='МУРАДЖА';document.title='МУРАДЖА';
- drawLibrary();window.scrollTo({top:libraryScroll[libraryTab]||0,behavior:'instant'});saveView();
+ drawLibrary();window.scrollTo({top:libraryScroll[libraryTab]||0,behavior:'instant'});saveView();window.finishMuradzhaBoot?.();
 }
 // Revelation classification: Tanzil, https://tanzil.net/docs/revelation_order.
 const medinanSurahs=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
