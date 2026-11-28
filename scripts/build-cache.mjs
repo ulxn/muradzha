@@ -39,6 +39,7 @@ async function emit(name,ext,bytes){
  await writeFile(join(build,file),bytes);
  const path='/assets/build/'+file;emitted.push([path,digest(bytes)]);return path;
 }
+const bootUrl=await emit('boot','js',await readFile(join(pub,'assets/boot.js')));
 const fontUrl=await emit('Hafs_20','woff2',font);
 const indexJs=await readFile(join(pub,'assets/quran-index.js'));
 const expectedModule='// GENERATED from QuranEnc. Do not edit verse content.\nexport const QURAN_INDEX = '+JSON.stringify(index)+';\n';
@@ -59,6 +60,7 @@ const pagePath=join(pub,'index.html');
 let html=await readFile(pagePath,'utf8');
 html=html.replace(/МУРАДЖА • v\d+\.\d+\.\d+/g,'МУРАДЖА • v'+version);
 const replacements=[
+ [/src="\/assets\/(?:boot|build\/boot-[0-9a-f]+)\.js"/,`src="${bootUrl}"`],
  [/href="\/assets\/(?:fonts\/Hafs_20|build\/Hafs_20-[0-9a-f]+)\.woff2"/,`href="${fontUrl}"`],
  [/href="\/assets\/(?:app|build\/app-[0-9a-f]+)\.css"/,`href="${cssUrl}"`],
  [/src="\/assets\/(?:app|build\/app-[0-9a-f]+)\.js"/,`src="${jsUrl}"`]
