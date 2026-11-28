@@ -408,12 +408,12 @@ let downloadRunning=false;
 const downloadKey='muradzha-offline-request-v1';
 const offlineGroups=MUSHAF_INDEX.pages.map((p,i)=>[p.path,p.font,MUSHAF_INDEX.ornament,...new Set(MUSHAF_INDEX.verses.filter(v=>v[4]<=i+1&&v[5]>=i+1).map(v=>SURAH_BY_ID.get(v[0]).path))]);
 const downloader=new OfflineDownload({groups:offlineGroups,assets:[...QURAN_INDEX.surahs.map(s=>[s.path,s.hash]),...MUSHAF_INDEX.assets],onProgress:({done,total,pages,running,failed,error,phase})=>{
- downloadRunning=running;$('downloadAll').disabled=false;
+ downloadRunning=running;$('downloadAll').disabled=false;$('downloadAll').hidden=false;
  $('downloadProgress').hidden=false;$('downloadProgress').max=604;$('downloadProgress').value=pages;
  $('cacheStatus').hidden=true;
  $('downloadStatus').textContent=`${pages}/604 mushaf pages saved`+(running?` · ${phase}`:'')+(!running&&(failed||error)?` · ${error||'Paused. Retry to continue.'}`:'');
- $('downloadAll').textContent=running?'Pause download':failed||error?'Resume download':pages===604?'Check offline download':'Save full Qur’an for offline use';
- if(!running&&done===total){writeStored(downloadKey,{pending:false});updateCacheStatus();}
+ $('downloadAll').textContent=running?'Pause download':failed||error?'Resume download':'Save full Qur’an for offline use';
+ if(!running&&done===total&&!failed&&!error){showOfflineAvailability();writeStored(downloadKey,{pending:false});updateCacheStatus();}
 }});
 async function startDownload(){
  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
@@ -448,11 +448,24 @@ function prefetchNext(){
  const run=()=>downloadRunning?Promise.resolve():Promise.all([info.path,info.font].map(path=>fetch(path).then(r=>{if(!r.ok)throw Error('Prefetch failed');return r.arrayBuffer()}))).catch(()=>prefetched.delete(p));
  if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2000});else setTimeout(run,300);
 }
+function showOfflineAvailability(){
+ $('downloadAll').hidden=true;
+ $('downloadProgress').hidden=true;
+ $('cacheStatus').hidden=true;
+ $('downloadStatus').textContent='Available offline · 604/604 pages saved';
+}
 async function updateCacheStatus(){
  try{
   const names=(await caches.keys()).filter(n=>n.startsWith('muradzha-'));
   const paths=new Set((await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(r=>new URL(r.url).pathname)))).flat());
-  const count=MUSHAF_INDEX.pages.filter(p=>paths.has(p.path)&&paths.has(p.font)).length;
+  if(downloadRunning)return;
+  const complete=paths.has('/')&&downloader.assets.every(([path])=>paths.has(path));
+  if(complete){showOfflineAvailability();return;}
+  $('downloadAll').hidden=false;
+  $('cacheStatus').hidden=false;
+  const count=offlineGroups.filter(group=>group.every(path=>paths.has(path))).length;
+  $('downloadStatus').textContent=count?'Offline download incomplete. Resume to save missing pages.':'Surahs and pages you open are cached automatically.';
+  $('downloadAll').textContent=count?'Resume download':'Save full Qur’an for offline use';
   if(libraryOpen){$('cacheStatus').textContent=`${count}/604 mushaf pages saved on this device`;return;}
   const current=MUSHAF_INDEX.pages[mushaf.page-1];
   const ready=paths.has('/')&&paths.has(SURAH_BY_ID.get(state.surah).path)&&(state.display!=='mushaf'||paths.has(current.path)&&paths.has(current.font));
