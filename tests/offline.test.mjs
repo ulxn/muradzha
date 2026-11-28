@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto,createHash} from 'node:crypto';
+import {OfflineDownload} from '../public/assets/offline.js';
+const hash=s=>createHash('sha256').update(s).digest('hex').slice(0,16);
+function setup(fetcher,putError=false){
+ const saved=new Map();let puts=0;
+ const cache={match:async p=>saved.get(p)?.clone(),put:async(p,r)=>{if(putError)throw Error('QuotaExceeded');saved.set(p,r.clone());puts++}};
+ const reports=[];
+ const dl=new OfflineDownload({assets:[['/a',hash('a')],['/b',hash('b')]],cacheStorage:{open:async()=>cache,keys:async()=>[]},crypto:webcrypto,fetcher,delay:async()=>{},onProgress:p=>reports.push(p)});
+ return {dl,saved,reports,get puts(){return puts}};
+}
+test('retry only failed files, verify cache, and deduplicate concurrent starts',async()=>{
+ let attempts=0;const t=setup(async p=>{attempts++;if(p==='/b'&&attempts<3)throw Error('network');return new Response(p.slice(1))});
+ const first=t.dl.start();assert.equal(t.dl.start(),first);assert.equal((await first).done,2);assert.equal(t.puts,2);
+ const before=attempts;await t.dl.start();assert.equal(attempts,before);assert.equal(t.reports.at(-1).running,false);
+});
+test('corrupt bytes never count as downloaded and a later retry completes',async()=>{
+ let corrupt=true;const t=setup(async p=>new Response(corrupt?'wrong':p.slice(1)));
+ assert.equal((await t.dl.start()).failed,2);assert.equal(t.puts,0);corrupt=false;assert.equal((await t.dl.start()).done,2);
+});
+test('storage failure is reported, never a false success',async()=>{
+ const t=setup(async p=>new Response(p.slice(1)),true);const result=await t.dl.start();assert.equal(result.done,0);assert.match(result.error,/Storage full/);assert.equal(t.reports.at(-1).running,false);
+});

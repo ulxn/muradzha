@@ -1,5 +1,6 @@
 import {QURAN_INDEX} from './quran-index.js';
 import {MUSHAF_INDEX} from './mushaf-index.js';
+import {OfflineDownload} from './offline.js';
 import {MushafReader,eyeIcon} from './mushaf.js';
 'use strict';
 const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
@@ -12,15 +13,23 @@ const storeKey='muradzha-practice-v2';
 function readStored(key){try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}}
 const legacy=readStored('al-qalam-murojaah-v1');
 const stored=readStored(storeKey);
-const preferred=Object.keys(stored).length?stored:legacy;
-let libraryOpen=true,libraryTab='surahs',practiceAnchor=null;
+const configKey='muradzha-config-v1',config=readStored(configKey);
+const preferred={...(Object.keys(stored).length?stored:legacy),...config};
+const ranges=config.ranges&&typeof config.ranges==='object'?config.ranges:{};
+let libraryOpen=true,libraryTab='surahs',practiceAnchor=preferred.practiceAnchor||null;
 const libraryKey='muradzha-library-v1',libraryData=readStored(libraryKey);
 let recent=Array.isArray(libraryData.recent)?libraryData.recent.filter(e=>e.page>=1&&e.page<=604&&SURAH_BY_ID.has(e.surah)).slice(0,3):[];
 let bookmarks=Array.isArray(libraryData.bookmarks)?libraryData.bookmarks.filter(p=>Number.isInteger(p)&&p>=1&&p<=604):[];
 const safeNum=(value,fallback)=>Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=MAX?Number(value):fallback;
 const state={display:preferred.display==='ayah'?'ayah':'mushaf',surah:68,juz:null,from:safeNum(preferred.from,1),to:safeNum(preferred.to,MAX),mode:['word','phrase','verse'].includes(preferred.mode)?preferred.mode:'verse',dir:preferred.dir===-1?-1:1,meaning:preferred.meaning===true,cursor:0,units:[],previousKeys:new Set()};
 if(state.from>state.to){state.from=1;state.to=MAX;}
-const save=()=>{if(libraryOpen||!VERSES.length||mushaf.all)return;try{localStorage.setItem(storeKey,JSON.stringify(snapshot()))}catch{}};
+function writeStored(key,value){try{const text=JSON.stringify(value);if(localStorage.getItem(key)!==text)localStorage.setItem(key,text)}catch{}}
+function save(){
+ const prefs={display:state.display,mode:state.mode,dir:state.dir,meaning:state.meaning,showAll:VERSES.length?mushaf.all:preferred.showAll===true,practiceAnchor,ranges};
+ writeStored(configKey,prefs);
+ if(libraryOpen||!VERSES.length)return;
+ Object.assign(stored,snapshot());writeStored(storeKey,stored);
+}
 const themeKey='al-qalam-theme';
 function setTheme(theme){
  document.documentElement.dataset.theme=theme;
@@ -192,7 +201,7 @@ $('clearAll').addEventListener('click',()=>{practiceAnchor=null;mushaf.reset()})
 $('viewAll').addEventListener('click',async()=>{
  if(mushaf.busy)return;
  if(!mushaf.all){practiceAnchor=snapshot();mushaf.toggleAll();}
- else if(practiceAnchor){const anchor=practiceAnchor;practiceAnchor=null;await resumeEntry(anchor);}
+ else if(practiceAnchor){const anchor=practiceAnchor;practiceAnchor=null;try{await resumeEntry(anchor)}catch(e){practiceAnchor=anchor;showLoadError(e)}}
  else mushaf.toggleAll();
 });
 function render(opts={}){
@@ -220,7 +229,7 @@ function render(opts={}){
  makeMeaning();syncLocation();save();recordRecent();
 }
 function reset(){if(!VERSES.length)return;buildUnits();mushaf.key=null;render()}
-function configure(settings){Object.assign(state,settings);reset()}
+function configure(settings){Object.assign(state,settings);practiceAnchor=null;if('from' in settings||'to' in settings)ranges[state.surah]={from:state.from,to:state.to};reset();save()}
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>configure({mode:b.dataset.mode})));
 $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>configure({dir:Number(b.dataset.dir)})));
 function clampRange(field,fallback){const value=field.value.trim();const raw=value===''?fallback:Number(value);const num=Math.min(MAX,Math.max(1,Number.isFinite(raw)?Math.trunc(raw):fallback));field.value=String(num);return num}
@@ -263,7 +272,7 @@ $('shuffle').addEventListener('click',()=>{
 });
 $('meaningToggle').addEventListener('click',()=>{state.meaning=!state.meaning;save();makeMeaning(state.display==='mushaf'?mushaf.verse:null)});
 document.addEventListener('keydown',e=>{
- if(activeDialog||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ if(libraryOpen||activeDialog||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
  if(document.activeElement?.isContentEditable||['BUTTON','INPUT','TEXTAREA','SELECT','A'].includes(document.activeElement?.tagName))return;
  if(e.key==='ArrowLeft'){e.preventDefault();$('back').click()}
  if(e.key==='ArrowRight'){e.preventDefault();$('primary').click()}
@@ -326,7 +335,7 @@ async function openSurah(number,opts={}){
  const s=SURAH_BY_ID.get(Number(number));if(!s)throw Error('Unknown surah');
  const token=++selectionGeneration;
  if($('libraryError'))$('libraryError').hidden=true;
- const keepAll=mushaf.all&&!opts.restore;
+ const keepAll=(mushaf.all||preferred.showAll===true)&&!opts.restore;preferred.showAll=false;
  $('surahError').hidden=true;
  $('surahToggle').setAttribute('aria-busy','true');
  let verses=VERSES;
@@ -341,6 +350,7 @@ async function openSurah(number,opts={}){
  }
  if(token!==selectionGeneration)return;
  const scoped=s.juz.find(j=>j.juz===opts.juz);
+ if(!opts.restore&&!opts.resume&&!opts.ayah&&!opts.page&&ranges[s.number])opts={...opts,...ranges[s.number]};
  let from=scoped?scoped.from:1,to=scoped?scoped.to:s.ayahs;
  if(Number.isInteger(opts.from)&&Number.isInteger(opts.to)&&opts.from>=from&&opts.to<=to&&opts.from<=opts.to){from=opts.from;to=opts.to;}
  VERSES=verses;MAX=verses.length;
@@ -360,32 +370,31 @@ async function openSurah(number,opts={}){
  else mushaf.reset(false);
  if(opts.page)mushaf.page=opts.page;
  if(keepAll)mushaf.all=true;
+ if(opts.restore||opts.resume){const entry=opts.restore||stored;mushaf.all=entry.showAll===true;practiceAnchor=entry.practiceAnchor||null;}
+ else if(keepAll&&!practiceAnchor)practiceAnchor=preferred.practiceAnchor||null;
+ document.title=`${s.name} • МУРАДЖА`;
  libraryOpen=false;document.body.classList.remove('library-open');$('library').hidden=true;
  document.querySelector('.brand-label').textContent='МУРАДЖА •';
  render();drawSelector();
  toggleDialog('selector',false);
 }
-// Optional all-surah offline download: explicit user action, no automatic bulk traffic.
+// Explicit opt-in is durable; reopening resumes only unfinished downloads.
 let downloadRunning=false;
-$('downloadAll').addEventListener('click',async()=>{
- if(downloadRunning)return;
- if(!navigator.serviceWorker?.controller){
-  $('downloadStatus').textContent='Please reload once after the service worker is installed, then retry.';return;
- }
- downloadRunning=true;$('downloadAll').disabled=true;
- const status=$('downloadStatus');let done=0,failed=0;
- const offlinePaths=[...QURAN_INDEX.surahs.map(s=>s.path),...MUSHAF_INDEX.assets.map(a=>a[0])];
- for(const path of offlinePaths){
-  try{
-   const r=await fetch(path);
-   if(!r.ok)throw Error('HTTP '+r.status);
-   done++;
-  }catch{failed++;}
-  status.textContent=`Cached ${done}/${offlinePaths.length} files${failed?` · ${failed} unavailable`:''}`;
- }
- status.textContent=failed?`Downloaded ${done}/${offlinePaths.length} files. Retry when connected to complete the rest.`:'All surahs and 604 mushaf pages downloaded for offline use.';
- downloadRunning=false;$('downloadAll').disabled=false;
-});
+const downloadKey='muradzha-offline-request-v1';
+const downloader=new OfflineDownload({assets:[...QURAN_INDEX.surahs.map(s=>[s.path,s.hash]),...MUSHAF_INDEX.assets],onProgress:({done,total,running,failed,error})=>{
+ downloadRunning=running;$('downloadAll').disabled=running;
+ $('downloadProgress').hidden=false;$('downloadProgress').max=total;$('downloadProgress').value=done;
+ $('downloadStatus').textContent=`Cached ${done}/${total} files · ${Math.floor(done/total*100)}%`+(error?` · ${error}`:failed?` · ${failed} files failed. Click Retry to finish.`:running?' · You can close this panel.':' · Ready for offline use.');
+ $('downloadAll').textContent=failed||error?'Retry offline download':'Save full Qur’an for offline use';
+ if(!running&&done===total){writeStored(downloadKey,{pending:false});updateCacheStatus();}
+}});
+async function startDownload(){
+ writeStored(downloadKey,{pending:true});
+ await downloader.start();
+}
+$('downloadAll').addEventListener('click',startDownload);
+window.addEventListener('online',()=>{if(readStored(downloadKey).pending)startDownload()});
+window.addEventListener('load',()=>{if(readStored(downloadKey).pending)startDownload()},{once:true});
 
 let navigating=false;
 const prefetched=new Set();
@@ -404,11 +413,11 @@ function syncLocation(){
  if(location.pathname!==path)history.replaceState(null,'',path);
 }
 function prefetchNext(){
- if(!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;
+ if(downloadRunning||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;
  const p=mushaf.page+1,info=MUSHAF_INDEX.pages[p-1];
  if(!info||prefetched.has(p))return;
  prefetched.add(p);
- const run=()=>Promise.all([info.path,info.font].map(path=>fetch(path).then(r=>{if(!r.ok)throw Error('Prefetch failed');return r.arrayBuffer()}))).catch(()=>prefetched.delete(p));
+ const run=()=>downloadRunning?Promise.resolve():Promise.all([info.path,info.font].map(path=>fetch(path).then(r=>{if(!r.ok)throw Error('Prefetch failed');return r.arrayBuffer()}))).catch(()=>prefetched.delete(p));
  if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2000});else setTimeout(run,300);
 }
 async function updateCacheStatus(){
@@ -426,19 +435,20 @@ $('clearCache').addEventListener('click',async()=>{
  if(downloadRunning||!confirm('Clear downloaded pages? Your bookmarks and practice progress will be kept.'))return;
  try{
  const names=(await caches.keys()).filter(n=>n==='muradzha-quran-v2');
- await Promise.all(names.map(n=>caches.delete(n)));prefetched.clear();await updateCacheStatus();
+ await Promise.all(names.map(n=>caches.delete(n)));writeStored(downloadKey,{pending:false});$('downloadProgress').hidden=true;$('downloadStatus').textContent='Downloaded pages cleared.';prefetched.clear();await updateCacheStatus();
  }catch{$('cacheStatus').textContent='Could not clear downloaded pages. Please retry.'}
 });
 $('clearProgress').addEventListener('click',()=>{
  if(!confirm('Reset practice progress and recent pages? Page bookmarks will be kept.'))return;
- practiceAnchor=null;recent=[];saveLibrary();
+ practiceAnchor=null;mushaf.all=false;preferred.showAll=false;recent=[];saveLibrary();
  try{localStorage.removeItem(storeKey)}catch{}
- for(const key of ['cursor','mushafPosition','mushafPage','resumePath'])delete stored[key];
+ for(const key of ['cursor','mushafPosition','mushafPage','resumePath','showAll','practiceAnchor'])delete stored[key];
  if(libraryOpen){if(VERSES.length){buildUnits();mushaf.reset(false)}drawLibrary();}
  else reset();
- updateCacheStatus();
+ save();updateCacheStatus();
 });
 window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.addEventListener('popstate',()=>{const r=parseRoute();if(r){state.display=r.display;openSurah(r.surah,{ayah:r.ayah}).catch(showLoadError)}else showLibrary(false)});
 let touchStart=null;
 for(const surface of [$('mushafViewport'),$('contextText')]){
@@ -463,11 +473,11 @@ function snapshot(){
  const current=MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[1]===mushaf.verse);
  const ayah=state.display==='mushaf'?(current&&current[4]<=mushaf.page&&current[5]>=mushaf.page?mushaf.verse:MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[4]<=mushaf.page&&v[5]>=mushaf.page)?.[1]||1):state.units[state.cursor]?.verse||1;
  const page=state.display==='mushaf'?mushaf.page:MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[1]===ayah)?.[4]||1;
- return {display:state.display,surah:state.surah,ayah,page,juz:state.juz,from:state.from,to:state.to,mode:state.mode,dir:state.dir,meaning:state.meaning,cursor:state.cursor,mushafPosition:mushaf.position,mushafPage:page,resumePath:`/${state.display==='mushaf'?'mushaf':'ayat'}/${state.surah}/${ayah}`};
+ return {showAll:mushaf.all,practiceAnchor:practiceAnchor?{...practiceAnchor,practiceAnchor:null}:null,display:state.display,surah:state.surah,ayah,page,juz:state.juz,from:state.from,to:state.to,mode:state.mode,dir:state.dir,meaning:state.meaning,cursor:state.cursor,mushafPosition:mushaf.position,mushafPage:page,resumePath:`/${state.display==='mushaf'?'mushaf':'ayat'}/${state.surah}/${ayah}`};
 }
-function saveLibrary(){try{localStorage.setItem(libraryKey,JSON.stringify({recent,bookmarks}))}catch{}}
+function saveLibrary(){writeStored(libraryKey,{recent,bookmarks})}
 function recordRecent(){
- if(libraryOpen||mushaf.all||!VERSES.length)return;
+ if(libraryOpen||(state.display==='mushaf'&&mushaf.all)||!VERSES.length)return;
  const entry=snapshot();recent=[entry,...recent.filter(e=>e.page!==entry.page)].slice(0,3);saveLibrary();
 }
 function syncBookmark(){
@@ -475,8 +485,8 @@ function syncBookmark(){
  b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',active?'Remove page bookmark':'Bookmark page');
 }
 async function resumeEntry(entry){
- state.display=entry.display==='ayah'?'ayah':'mushaf';state.mode=entry.mode||'verse';state.dir=entry.dir===-1?-1:1;
- await openSurah(entry.surah,{from:entry.from,to:entry.to,restore:entry});
+ state.display=entry.display==='ayah'?'ayah':'mushaf';state.mode=['word','phrase','verse'].includes(entry.mode)?entry.mode:'verse';state.dir=entry.dir===-1?-1:1;state.meaning=entry.meaning===true;
+ await openSurah(entry.surah,{juz:entry.juz,from:entry.from,to:entry.to,restore:entry});
 }
 function showLibrary(push=true){
  recordRecent();save();libraryOpen=true;++selectionGeneration;mushaf.setActive(false);
@@ -575,8 +585,8 @@ if(route)state.display=route.display;
 const resume=route&&stored.resumePath===location.pathname;
 if(route)openSurah(route.surah,resume?{juz:requestedJuz,from:requestedFrom,to:requestedTo,resume:true}:{ayah:route.ayah}).catch(showLoadError);
 else showLibrary(false);
-window.addEventListener('resize',()=>{if(VERSES.length&&state.display==='ayah'&&state.mode!=='verse')render()},{passive:true});
-if(document.fonts?.ready)document.fonts.ready.then(()=>{if(VERSES.length&&state.display==='ayah')render()}).catch(()=>{});
+window.addEventListener('resize',()=>{if(!libraryOpen&&VERSES.length&&state.display==='ayah'&&state.mode!=='verse')render()},{passive:true});
+if(document.fonts?.ready)document.fonts.ready.then(()=>{if(!libraryOpen&&VERSES.length&&state.display==='ayah')render()}).catch(()=>{});
 // The worker activates only after its complete release has been cached.
 // Check for updates on browser lifecycle events, never by polling.
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
