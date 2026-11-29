@@ -13,10 +13,14 @@ export function makeSteps(index,{surah,from,to,mode,dir}){
  }
  return dir===-1?steps.reverse():steps;
 }
+export function spreadPages(page){const right=page%2===1?page:page-1;return {right,left:right+1};}
 export class MushafReader{
  constructor({index,viewport,page,footer,status,onChange,names}){
   Object.assign(this,{index,viewport,node:page,footer,status,onChange,names});
   this.steps=[];this.position=0;this.visible=new Set();this.pages=new Map();this.fonts=new Map();this.generation=0;this.active=false;this.busy=false;this.page=564;this.all=false;this.history=[];
+  this.companion=document.createElement('div');this.companion.className='qpc-page qpc-companion';this.companion.lang='ar';this.companion.dir='rtl';this.companion.hidden=true;viewport.append(this.companion);
+  this.landscape=matchMedia('(orientation: landscape)');
+  this.landscape.addEventListener('change',()=>{if(this.active)this.render()});
   new ResizeObserver(()=>this.fit()).observe(viewport);
   window.addEventListener('resize',()=>this.fit(),{passive:true});window.visualViewport?.addEventListener('resize',()=>this.fit(),{passive:true});
  }
@@ -47,11 +51,8 @@ export class MushafReader{
   if(!face){face=new FontFace('QPCv1_'+p+'_'+info.font.split('-').at(-1).split('.')[0],`url("${info.font}")`,{style:'normal',weight:'400'});await face.load();document.fonts.add(face);this.fonts.set(p,face)}
   return {data,face};
  }
- async render(){
-  if(!this.active)return;const generation=++this.generation;this.busy=true;this.node.style.opacity='0';this.node.setAttribute('aria-busy','true');this.status.hidden=false;this.status.textContent='Loading page…';this.onChange(this);
-  try{
-   const {data,face}=await this.loadPage(this.page);if(generation!==this.generation||!this.active)return;
-   const previousPage=this.node.dataset.page;const previous=new Set([...this.node.querySelectorAll('.qpc-word.revealed')].map(n=>Number(n.dataset.word)));
+ drawPage(node,page,data,face){
+ const previousPage=node.dataset.page;const previous=new Set([...node.querySelectorAll('.qpc-word.revealed')].map(n=>Number(n.dataset.word)));
    const fragment=document.createDocumentFragment();const fontSize=640/data.widthEm;
    for(let n=1;n<=15;n++){
     const l=data.lines.find(l=>l.number===n),line=document.createElement('div');line.className='qpc-line';
@@ -76,25 +77,43 @@ export class MushafReader{
       const shown=outside||this.all||(marker?this.visible.has(id-1):this.visible.has(id));
       span.className='qpc-word'+(marker?' qpc-marker':'')+(shown?' revealed':'');span.dataset.word=id;span.textContent=glyph;span.style.width=width*fontSize+'px';
       span.setAttribute('aria-hidden',String(!shown));if(shown)span.setAttribute('aria-label',marker?`End of verse ${surah}:${ayah}`:`${surah}:${ayah}, word ${word}`);
-      if(shown&&!marker&&!outside&&!previous.has(id)&&String(this.page)===previousPage)span.classList.add('enter-word');line.append(span);
+      if(shown&&!marker&&!outside&&!previous.has(id)&&String(page)===previousPage)span.classList.add('enter-word');line.append(span);
      }
     }
     fragment.append(line);
    }
-   this.node.replaceChildren(fragment);this.node.dataset.page=String(this.page);this.node.style.setProperty('--ornament',`url("${this.index.ornament}")`);
-   const right=this.page%2===0;this.footer.innerHTML=`<span class="page-side">${right?'':bookIcon(false)}</span><span>${this.page}</span><span class="page-side">${right?bookIcon(true):''}</span>`;this.footer.setAttribute('aria-label',`Page ${this.page}, ${right?'right':'left'}`);
+   node.replaceChildren(fragment);node.dataset.page=String(page);node.style.setProperty('--ornament',`url("${this.index.ornament}")`);
+
+ }
+ async render(){
+  if(!this.active)return;const generation=++this.generation;this.busy=true;this.node.style.opacity='0';this.companion.style.opacity='0';this.node.setAttribute('aria-busy','true');this.status.hidden=false;this.status.textContent='Loading page…';this.onChange(this);
+  try{
+   const spread=this.landscape.matches,{right,left}=spreadPages(this.page),other=this.page===right?left:right;
+   const [primary,adjacent]=await Promise.all([this.loadPage(this.page),spread?this.loadPage(other):Promise.resolve(null)]);
+   const {data,face}=primary;if(generation!==this.generation||!this.active)return;
+   const previousPage=this.node.dataset.page;const previous=new Set([...this.node.querySelectorAll('.qpc-word.revealed')].map(n=>Number(n.dataset.word)));
+   this.drawPage(this.node,this.page,data,face);
+   this.companion.hidden=!spread;
+   if(spread)this.drawPage(this.companion,other,adjacent.data,adjacent.face);
+   const isRight=this.page%2===1;this.footer.innerHTML=`<span class="page-side">${isRight?'':bookIcon(false)}</span><span>${this.page}</span><span class="page-side">${isRight?bookIcon(true):''}</span>`;this.footer.setAttribute('aria-label',`Page ${this.page}, ${isRight?'right':'left'}`);
+   if(spread){
+    this.footer.replaceChildren();this.footer.classList.add('spread-footer');
+    for(const p of [left,right]){const b=document.createElement('button');b.type='button';b.textContent=String(p);b.setAttribute('aria-label',`Select page ${p}`);b.setAttribute('aria-current',String(p===this.page));b.onclick=()=>this.viewport.dispatchEvent(new CustomEvent('mushafselect',{detail:p}));this.footer.append(b)}
+   }else this.footer.classList.remove('spread-footer');
+   this.companion.style.opacity='1';
    this.status.hidden=true;this.busy=false;this.node.style.opacity='1';this.node.setAttribute('aria-busy','false');this.fit();this.onChange(this);
    this.followReading(previousPage);
    // Bound decoded-font memory; HTTP/SW cache retains the downloaded bytes.
-   while(this.fonts.size>6){const k=[...this.fonts.keys()].find(k=>k!==this.page);document.fonts.delete(this.fonts.get(k));this.fonts.delete(k)}
+   while(this.fonts.size>6){const k=[...this.fonts.keys()].find(k=>k!==this.page&&(!spread||k!==other));document.fonts.delete(this.fonts.get(k));this.fonts.delete(k)}
   }catch(error){
-   if(generation!==this.generation||!this.active)return;this.busy=false;this.node.replaceChildren();this.footer.replaceChildren();this.status.replaceChildren();
+   if(generation!==this.generation||!this.active)return;this.busy=false;this.companion.replaceChildren();this.node.replaceChildren();this.footer.replaceChildren();this.status.replaceChildren();
    const label=document.createElement('span');label.textContent='The page or its font could not be loaded. Connect and retry. ';
    const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>this.render();this.status.append(label,retry);this.onChange(this);
   }
  }
  followReading(previousPage){
   const changed=previousPage&&String(this.page)!==previousPage;
+  if(this.landscape?.matches){this.lastRenderedPosition=this.position;return;}
   const moved=this.lastRenderedPosition!==undefined&&this.lastRenderedPosition!==this.position;
   this.lastRenderedPosition=this.position;
   if(matchMedia('(max-width:767px)').matches||(!changed&&!moved))return;
@@ -110,6 +129,18 @@ export class MushafReader{
  }
  fit(){
   if(!this.active)return;const width=this.viewport.clientWidth;let scale=width/640,available=0;
+  if(this.landscape?.matches){
+   const gap=24,half=(width-gap)/2,top=this.viewport.getBoundingClientRect().top;
+   const nav=document.querySelector('.actions').getBoundingClientRect().height;
+   const height=Math.max(180,(window.visualViewport?.height||innerHeight)-Math.max(0,top)-nav-64);
+   scale=Math.min(half/640,height/1110);
+   for(const node of [this.node,this.companion]){
+    const right=Number(node.dataset.page)%2===1;
+    node.style.transform=`scale(${scale})`;node.style.left=((right?half+gap:0)+(half-640*scale)/2)+'px';
+   }
+   this.viewport.classList.add('mushaf-spread');this.viewport.style.height=1110*scale+'px';return;
+  }
+  this.viewport.classList.remove('mushaf-spread');
   if(matchMedia('(max-width:767px)').matches){const top=this.viewport.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?.height||innerHeight;const nav=document.querySelector('.actions').getBoundingClientRect().height;available=Math.max(120,vh-top-nav-66);scale=Math.min(scale,available/1110)}
   this.node.style.transform=`scale(${scale})`;this.node.style.left=(width-640*scale)/2+'px';this.viewport.style.height=Math.max(1110*scale,available)+'px';
  }

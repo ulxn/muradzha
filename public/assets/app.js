@@ -493,6 +493,7 @@ for(const surface of [$('mushafViewport'),$('contextText')]){
  },{passive:true});
  surface.addEventListener('touchcancel',()=>{touchStart=null},{passive:true});
 }
+$('mushafViewport').addEventListener('mushafselect',e=>{if(Number.isInteger(e.detail))turnPage(e.detail-mushaf.page)});
 let reloading=false,controlledAtStart=!!navigator.serviceWorker?.controller,lastInteraction=0;
 for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,()=>{lastInteraction=Date.now()},{passive:true});
 navigator.serviceWorker?.addEventListener('controllerchange',()=>{
