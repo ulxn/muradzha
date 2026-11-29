@@ -207,11 +207,13 @@ function syncDisplay(){
 }
 $$('[data-display]').forEach(b=>b.addEventListener('click',()=>{const ayah=state.display==='mushaf'?mushaf.verse:state.units[state.cursor]?.verse||1;state.display=b.dataset.display;openSurah(state.surah,{ayah}).catch(showLoadError);settingsOpen(false)}));
 $('clearAll').addEventListener('click',()=>{practiceAnchor=null;mushaf.reset()});
+function localPracticeAnchor(anchor,current){
+ return anchor&&anchor.surah===current.surah&&anchor.display===current.display&&anchor.from===current.from&&anchor.to===current.to?{...anchor,showAll:false,practiceAnchor:null}:{...current,showAll:false,practiceAnchor:null};
+}
 $('viewAll').addEventListener('click',async()=>{
  if(mushaf.busy)return;
  if(!mushaf.all){practiceAnchor=snapshot();mushaf.toggleAll();}
- else if(practiceAnchor){const anchor=practiceAnchor;practiceAnchor=null;try{await resumeEntry(anchor)}catch(e){practiceAnchor=anchor;showLoadError(e)}}
- else mushaf.toggleAll();
+ else {const anchor=localPracticeAnchor(practiceAnchor,snapshot());practiceAnchor=null;try{await resumeEntry(anchor)}catch(e){practiceAnchor=anchor;showLoadError(e)}}
 });
 function render(opts={}){
  syncDisplay();
@@ -360,6 +362,7 @@ function showLoadError(error){
 async function openSurah(number,opts={}){
  const s=SURAH_BY_ID.get(Number(number));if(!s)throw Error('Unknown surah');
  const token=++selectionGeneration;
+ const freshPractice=libraryOpen||state.surah!==s.number;
  if($('libraryError'))$('libraryError').hidden=true;
  const keepAll=(mushaf.all||preferred.showAll===true)&&!opts.restore;preferred.showAll=false;
  $('surahError').hidden=true;
@@ -396,9 +399,10 @@ async function openSurah(number,opts={}){
  else if(opts.end){state.cursor=state.units.length-1;mushaf.restore(mushaf.steps.length)}
  else mushaf.reset(false);
  if(opts.page)mushaf.page=opts.page;
- if(keepAll)mushaf.all=true;
- if(opts.restore||opts.resume){const entry=opts.restore||stored;mushaf.all=entry.showAll===true;practiceAnchor=entry.practiceAnchor||null;}
- else if(keepAll&&!practiceAnchor)practiceAnchor=preferred.practiceAnchor||null;
+ if(keepAll){practiceAnchor=localPracticeAnchor(freshPractice?null:practiceAnchor,snapshot());mushaf.all=true;}
+ else practiceAnchor=null;
+ if(opts.restore||opts.resume){const entry=opts.restore||stored;mushaf.all=entry.showAll===true;practiceAnchor=mushaf.all?localPracticeAnchor(entry.practiceAnchor,snapshot()):null;}
+
  document.title=`${s.name} • МУРАДЖА`;
  if(libraryOpen){saveView();history.replaceState({libraryTab},'',location.pathname);history.pushState({reader:true},'',`/${state.display==='mushaf'?'mushaf':'ayat'}/${s.number}/${opts.ayah||1}`);}
  libraryOpen=false;document.body.classList.remove('library-open');$('library').hidden=true;
