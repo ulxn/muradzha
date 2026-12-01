@@ -179,3 +179,12 @@ button.library-heading{width:100%;border:0;text-align:left;font:inherit;cursor:p
 #mushafPage.spread-footer{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;direction:ltr}
 .spread-footer button{border:0;background:transparent;color:var(--muted);padding:6px}
 .spread-footer button[aria-current="true"]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:5px}
+/* Mobile library search replaces the title while keeping info/theme accessible. */
+.top{position:relative}.library-search-header{display:flex;align-items:center;gap:12px;flex:1;min-width:0;order:-1}.library-search-header[hidden]{display:none}
+.library-search-header .surah-search{margin:0;min-width:0;width:100%;border:0;background:transparent;font-size:clamp(18px,3vw,26px);padding:10px 0;box-shadow:none}
+.library-search-open .site-title,.library-search-open #librarySearchToggle{display:none!important}
+body:not(.library-open) #librarySearchToggle,body:not(.library-open) .brand-label{display:none}
+.library-open .top{gap:12px}.library-open .site-title{min-width:0;flex:1}.library-open .brand-label{font-size:inherit}
+.library{touch-action:pan-y}html:fullscreen{overflow:auto;background:var(--bg)}
+body[data-display="mushaf"] .actions{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media(max-width:580px){.library-open .top-actions{gap:5px}.library-open .site-title{font-size:19px}.library-search-open .top{flex-wrap:nowrap}.library-search-header{gap:6px}.library-search-header .icon-btn{flex:none}}

@@ -102,6 +102,7 @@ export class MushafReader{
    }else this.footer.classList.remove('spread-footer');
    this.companion.style.opacity='1';
    this.status.hidden=true;this.busy=false;this.node.style.opacity='1';this.node.setAttribute('aria-busy','false');this.fit();this.onChange(this);
+   if(previousPage!==String(this.page)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&this.viewport.animate)this.viewport.animate([{opacity:.5},{opacity:1}],{duration:220,easing:'ease-out'});
    this.followReading(previousPage);
    // Bound decoded-font memory; HTTP/SW cache retains the downloaded bytes.
    while(this.fonts.size>6){const k=[...this.fonts.keys()].find(k=>k!==this.page&&(!spread||k!==other));document.fonts.delete(this.fonts.get(k));this.fonts.delete(k)}

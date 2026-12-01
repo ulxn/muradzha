@@ -1,3 +1,4 @@
+import {pageHizbLabels,keepScreenAwake,librarySwipe,animateView,enterFullscreen,leaveFullscreen} from './mobile.js';
 import {QURAN_INDEX} from './quran-index.js';
 import {MUSHAF_INDEX} from './mushaf-index.js';
 import {OfflineDownload} from './offline.js';
@@ -74,7 +75,7 @@ $('sourcesToggle').addEventListener('click',()=>toggleDialog('sources',$('source
 $('infoToggle').addEventListener('click',()=>toggleDialog('sources',$('sources').hidden));
 $('sourcesClose').addEventListener('click',()=>toggleDialog('sources',false));
 $('sourcesBackdrop').addEventListener('click',()=>toggleDialog('sources',false));
-$('surahToggle').addEventListener('click',()=>showLibrary());
+$('surahToggle').addEventListener('click',()=>{if(!libraryOpen&&history.state?.reader)history.back();else showLibrary();});
 $('selectorClose').addEventListener('click',()=>toggleDialog('selector',false));
 $('selectorBackdrop').addEventListener('click',()=>toggleDialog('selector',false));
 document.addEventListener('keydown',e=>{
@@ -167,6 +168,7 @@ function renderArabic({animate=false}={}){
  }
  state.previousKeys=freshKeys;
 }
+const pageHizbs=pageHizbLabels(MUSHAF_INDEX.verses);
 function makeMeaning(selectedVerse=null){
  const holder=$('meaning');holder.replaceChildren();
  const verse=selectedVerse||state.units[state.cursor].verse;
@@ -192,13 +194,14 @@ const mushaf=new MushafReader({index:MUSHAF_INDEX,viewport:$('mushafViewport'),p
  if(state.display!=='mushaf')return;
  const meta=SURAH_BY_ID.get(state.surah),pageVerse=reader.all?(MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[4]<=reader.page&&v[5]>=reader.page)?.[1]||reader.verse):reader.verse,currentJuz=meta.juz.find(j=>pageVerse>=j.from&&pageVerse<=j.to)?.juz;
  $('contextRef').textContent=`Surah ${state.surah} • ${meta.name}`;
- $('surahSubline').textContent=`Juz ${currentJuz||state.juz||1}`+(reader.page===564?' • ¼ Hizb 57':reader.page===566?' • ½ Hizb 57':'');
+ $('surahSubline').textContent=`Juz ${currentJuz||state.juz||1} • ${pageHizbs[reader.page-1]}`;
  $('back').disabled=reader.busy||(!reader.canBack&&state.surah===1);$('primary').disabled=reader.busy||(!reader.canNext&&state.surah===114);$('clearAll').disabled=reader.busy;$('viewAll').disabled=reader.busy;
  $('viewAll').innerHTML=eyeIcon(reader.all);$('viewAll').setAttribute('aria-pressed',String(reader.all));$('viewAll').setAttribute('aria-label',reader.all?'Hide all and resume practice':'View all');
  makeMeaning(reader.verse);if(!reader.busy){syncLocation();save();if(reader.node.dataset.page===String(reader.page)){recordRecent();syncBookmark();}prefetchNext();restoreScroll();window.finishMuradzhaBoot?.();}
 }});
 function syncDisplay(){
  const isMushaf=state.display==='mushaf';document.body.dataset.display=state.display;
+ if(!isMushaf)leaveFullscreen();
  $('directionHelp').closest('.setting-block').hidden=isMushaf;
  $('rangeHelp').closest('.setting-block').hidden=isMushaf;
  $('contextText').hidden=isMushaf;$('shuffle').hidden=isMushaf;$('clearAll').hidden=!isMushaf;$('viewAll').hidden=!isMushaf;
@@ -352,6 +355,7 @@ $('selectorTabAll').addEventListener('click',()=>{selectorTab='all';drawSelector
 $('selectorTabJuz').addEventListener('click',()=>{selectorTab='juz';drawSelector()});
 $('surahSearch').addEventListener('input',drawSelector);
 function showLoadError(error){
+ if(libraryOpen)leaveFullscreen();
  if(document.documentElement.hasAttribute('data-boot'))showLibrary(false);
  const notice=$('libraryError');if(notice){notice.hidden=false;notice.textContent=String(error?.message||error);}
  $('surahToggle').removeAttribute('aria-busy');
@@ -360,6 +364,8 @@ function showLoadError(error){
  $('surahError').hidden=false;
 }
 async function openSurah(number,opts={}){
+ if(state.display==='mushaf'&&navigator.userActivation?.isActive)enterFullscreen();
+ closeLibrarySearch();
  const s=SURAH_BY_ID.get(Number(number));if(!s)throw Error('Unknown surah');
  const token=++selectionGeneration;
  const freshPractice=libraryOpen||state.surah!==s.number;
@@ -404,9 +410,10 @@ async function openSurah(number,opts={}){
  if(opts.restore||opts.resume){const entry=opts.restore||stored;mushaf.all=entry.showAll===true;practiceAnchor=mushaf.all?localPracticeAnchor(entry.practiceAnchor,snapshot()):null;}
 
  document.title=`${s.name} • МУРАДЖА`;
- if(libraryOpen){saveView();history.replaceState({libraryTab},'',location.pathname);history.pushState({reader:true},'',`/${state.display==='mushaf'?'mushaf':'ayat'}/${s.number}/${opts.ayah||1}`);}
+ if(libraryOpen){saveView();history.replaceState({libraryTab},'','/');history.pushState({reader:true,libraryTab},'',`/${state.display==='mushaf'?'mushaf':'ayat'}/${s.number}/${opts.ayah||1}`);}
  libraryOpen=false;document.body.classList.remove('library-open');$('library').hidden=true;
- document.querySelector('.brand-label').textContent='МУРАДЖА •';
+ document.querySelector('.brand-label').textContent='';
+ animateView($('mushafViewport'));animateView($('contextText'));
  render();drawSelector();
  toggleDialog('selector',false);
 }
@@ -447,7 +454,7 @@ function syncLocation(){
  const verse=state.display==='mushaf'?(MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[1]===mushaf.verse&&v[4]<=mushaf.page&&v[5]>=mushaf.page)?.[1]||MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[4]<=mushaf.page&&v[5]>=mushaf.page)?.[1]||mushaf.verse):state.units[state.cursor]?.verse;
  if(!verse)return;
  const path=`/${state.display==='mushaf'?'mushaf':'ayat'}/${state.surah}/${verse}`;
- if(location.pathname!==path)history.replaceState(null,'',path);
+ if(location.pathname!==path)history.replaceState({reader:true,libraryTab},'',path);
 }
 function prefetchNext(){
  if(downloadRunning||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;
@@ -484,7 +491,7 @@ async function updateCacheStatus(){
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveView,150)},{passive:true});
 window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-window.addEventListener('popstate',()=>{const r=parseRoute();if(r){state.display=r.display;openSurah(r.surah,{ayah:r.ayah}).catch(showLoadError)}else showLibrary(false)});
+window.addEventListener('popstate',()=>{if(activeDialog)toggleDialog(activeDialog,false);closeLibrarySearch();const r=parseRoute();if(r){state.display=r.display;openSurah(r.surah,{ayah:r.ayah}).catch(showLoadError)}else showLibrary(false)});
 let touchStart=null;
 for(const surface of [$('mushafViewport'),$('contextText')]){
  surface.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
@@ -525,11 +532,13 @@ async function resumeEntry(entry){
  await openSurah(entry.surah,{juz:entry.juz,from:entry.from,to:entry.to,restore:entry});
 }
 function showLibrary(push=true){
+ leaveFullscreen();closeLibrarySearch();
  recordRecent();save();libraryOpen=true;++selectionGeneration;mushaf.setActive(false);
  if(activeDialog)toggleDialog(activeDialog,false);
  if(push&&location.pathname!=='/')history.replaceState({libraryTab},'','/');
  document.body.classList.add('library-open');$('library').hidden=false;
- document.querySelector('.brand-label').textContent='МУРАДЖА';document.title='МУРАДЖА';
+ document.querySelector('.brand-label').textContent='Quran Мураджа';document.title='Quran Мураджа';
+ animateView($('library'));
  drawLibrary();window.scrollTo({top:libraryScroll[libraryTab]||0,behavior:'instant'});saveView();window.finishMuradzhaBoot?.();
 }
 // Revelation classification: Tanzil, https://tanzil.net/docs/revelation_order.
@@ -556,7 +565,8 @@ function bookmarkContent(node,{name,page,juz,detail,recent=false}){
 function drawLibrary(){
  const panel=$('libraryResults');panel.replaceChildren();
  $$('[data-library-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.libraryTab===libraryTab)));
- $('librarySearch').hidden=libraryTab!=='surahs';
+ $('librarySearchToggle').hidden=libraryTab!=='surahs';
+ if(libraryTab!=='surahs')closeLibrarySearch();
  if(libraryTab==='surahs'){
   const query=fold($('librarySearch').value);
   const found=QURAN_INDEX.surahs.filter(s=>fold(`${s.number} ${s.name} ${s.arabic}`).includes(query));
@@ -601,10 +611,29 @@ async function turnPage(delta){
 const library=make('section','library');library.id='library';
 const tabs=make('div','library-tabs');
 for(const [value,label] of [['surahs','Surahs'],['bookmarks','Bookmarks']]){
- const b=make('button','',label);b.dataset.libraryTab=value;b.onclick=()=>{saveView();libraryTab=value;drawLibrary();window.scrollTo({top:libraryScroll[value]||0,behavior:'instant'});saveView()};tabs.append(b);
+ const b=make('button','',label);b.dataset.libraryTab=value;b.onclick=()=>switchLibraryTab(value);tabs.append(b);
 }
-const search=make('input','surah-search');search.id='librarySearch';search.type='search';search.placeholder='Search surah or number';search.setAttribute('aria-label','Search surahs');search.oninput=()=>{drawLibrary();saveView()};
-const results=make('div','');results.id='libraryResults';const libraryError=make('p','selector-error');libraryError.id='libraryError';libraryError.hidden=true;libraryError.setAttribute('role','alert');library.append(tabs,search,libraryError,results);document.querySelector('.top').after(library);
+const search=make('input','surah-search');search.id='librarySearch';search.type='search';search.placeholder='Search the Quran';search.setAttribute('aria-label','Search surahs');search.oninput=()=>{drawLibrary();saveView()};
+const results=make('div','');results.id='libraryResults';const libraryError=make('p','selector-error');libraryError.id='libraryError';libraryError.hidden=true;libraryError.setAttribute('role','alert');library.append(tabs,libraryError,results);document.querySelector('.top').after(library);
+const searchToggle=make('button','icon-btn');searchToggle.id='librarySearchToggle';searchToggle.type='button';searchToggle.setAttribute('aria-label','Search the Quran');searchToggle.setAttribute('aria-expanded','false');
+searchToggle.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
+$('infoToggle').before(searchToggle);
+const searchHeader=make('div','library-search-header');searchHeader.hidden=true;
+const searchBack=make('button','icon-btn','←');searchBack.setAttribute('aria-label','Close search');searchBack.onclick=()=>{closeLibrarySearch();search.value='';drawLibrary();saveView();searchToggle.focus();};
+searchHeader.append(searchBack,search);document.querySelector('.top').append(searchHeader);
+searchToggle.onclick=()=>{searchHeader.hidden=false;document.body.classList.add('library-search-open');searchToggle.setAttribute('aria-expanded','true');animateView(searchHeader);search.focus();};
+function closeLibrarySearch(){const h=document.querySelector('.library-search-header');if(h)h.hidden=true;document.body.classList.remove('library-search-open');$('librarySearchToggle')?.setAttribute('aria-expanded','false');}
+search.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLibrarySearch();searchToggle.focus();}});
+function switchLibraryTab(value){if(value===libraryTab)return;saveView();const direction=value==='bookmarks'?-1:1;libraryTab=value;drawLibrary();animateView(results,direction);window.scrollTo({top:libraryScroll[value]||0,behavior:'instant'});saveView();}
+let libraryTouch=null;
+library.addEventListener('touchstart',e=>{libraryTouch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+library.addEventListener('touchcancel',()=>{libraryTouch=null;},{passive:true});
+library.addEventListener('touchend',e=>{if(!libraryTouch||activeDialog)return;const start=libraryTouch;libraryTouch=null;switchLibraryTab(librarySwipe(e.changedTouches[0].clientX-start.x,e.changedTouches[0].clientY-start.y,libraryTab));},{passive:true});
+keepScreenAwake();
+let tapStart=null;
+$('mushafViewport').addEventListener('pointerdown',e=>{tapStart={x:e.clientX,y:e.clientY};},{passive:true});
+$('mushafViewport').addEventListener('pointerup',e=>{const start=tapStart;tapStart=null;if(!start||libraryOpen||activeDialog||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});
+document.addEventListener('click',e=>{if(!libraryOpen&&state.display==='mushaf'&&e.target.closest('.actions')&&!document.fullscreenElement)enterFullscreen();});
 const bookmarkButton=make('button','nav-btn');bookmarkButton.id='bookmarkPage';bookmarkButton.type='button';
 bookmarkButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>';
 bookmarkButton.onclick=()=>{const entry=snapshot(),p=entry.page;if(bookmarks.includes(p)){bookmarks=bookmarks.filter(x=>x!==p);delete bookmarkSessions[p];}else{bookmarks=[p,...bookmarks];bookmarkSessions[p]=entry;}saveLibrary();syncBookmark()};
