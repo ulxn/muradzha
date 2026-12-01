@@ -1,14 +1,14 @@
 {
   "name": "muradzha",
   "private": true,
-  "version": "3.3.1",
+  "version": "3.3.2",
   "type": "module",
   "scripts": {
     "prepare:quran": "node scripts/prepare-quran.mjs",
     "build:cache": "node scripts/build-cache.mjs",
     "test": "node tests/check.mjs && node --test tests/*.test.mjs",
-    "build": "npm run prepare:quran && npm run prepare:mushaf && npm run build:cache && npm test",
-    "deploy": "npm run build && npx wrangler pages deploy public --project-name muradzha --branch main",
+    "build": "npm run prepare:quran && npm run prepare:mushaf && npm run build:cache && npm test && node scripts/package-site.mjs",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name muradzha --branch main",
     "prepare:mushaf": "node scripts/check-mushaf.mjs"
   }
 }

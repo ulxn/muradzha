@@ -12,3 +12,6 @@ Thumbs.db
 .muradzha-fixtures/
 *.zip
 *.rar
+/public/assets/build/
+/dist/
+!/source-assets/Hafs_20.zip
