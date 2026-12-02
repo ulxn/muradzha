@@ -13,3 +13,12 @@ test('rotation fits both pages without changing practice state',()=>{
  r.landscape.matches=false;r.fit();assert.equal(r.node.style.left,'0px');assert.ok(!classes.has('mushaf-spread'));assert.equal(r.position,15);assert.equal(r.page,544);assert.equal(r.all,true);assert.deepEqual([...r.visible],[1,2]);
  delete globalThis.window;delete globalThis.document;delete globalThis.matchMedia;
 });
+test('mobile reader refits available height after fullscreen removal',()=>{
+ globalThis.window={innerWidth:390,visualViewport:{height:800},scrollY:0};globalThis.document={querySelector:()=>({getBoundingClientRect:()=>({height:60})})};globalThis.matchMedia=()=>({matches:true});
+ const r=Object.create(MushafReader.prototype);Object.assign(r,{active:true,landscape:{matches:false},node:{style:{}},viewport:{clientWidth:370,style:{},classList:{remove(){}},getBoundingClientRect:()=>({top:100})},windowedFrame:{width:390,height:800}});
+ r.fit();const before=r.node.style.transform;
+ window.visualViewport.height=900;r.fit();assert.notEqual(r.node.style.transform,before);
+ window.visualViewport.height=800;r.fit();assert.equal(r.node.style.transform,before);
+ r.viewport.clientWidth=300;r.fit();assert.notEqual(r.node.style.transform,before);
+ delete globalThis.window;delete globalThis.document;delete globalThis.matchMedia;
+});

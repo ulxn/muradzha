@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {keepScreenAwake,librarySwipe,enterFullscreen,leaveFullscreen,hizbLabel,HIZB_QUARTERS} from '../public/assets/mobile.js';
+import {keepScreenAwake,librarySwipe,leaveFullscreen,hizbLabel,HIZB_QUARTERS} from '../public/assets/mobile.js';
 import {readFileSync} from 'node:fs';
 const tick=()=>new Promise(r=>setImmediate(r));
 test('wake lock acquired once, released hidden and reacquired visible',async()=>{
@@ -14,14 +14,9 @@ test('wake lock unsupported or rejected does not block app',async()=>{
  const doc=new EventTarget();doc.hidden=false;
  await keepScreenAwake({},doc)();await keepScreenAwake({wakeLock:{request:async()=>{throw Error('Low battery');}}},doc)();
 });
-test('fullscreen denied gracefully and navigationUI requested',async()=>{
- assert.equal(await enterFullscreen({fullscreenEnabled:false}),false);
- assert.equal(await enterFullscreen({fullscreenEnabled:true,documentElement:{requestFullscreen:async()=>{throw Error('No activation');}}}),false);
- let options;assert.equal(await enterFullscreen({fullscreenEnabled:true,documentElement:{requestFullscreen:async o=>{options=o;}}}),true);assert.equal(options.navigationUI,'hide');
- let exited=false;await leaveFullscreen({fullscreenElement:{},exitFullscreen:async()=>{exited=true;}});assert.equal(exited,true);
-});
+test('reader no longer requests fullscreen or toggles it on taps',()=>{const app=readFileSync('public/assets/app.js','utf8');assert.ok(!app.includes('requestReaderFullscreen'));assert.ok(!app.includes('enterFullscreen'));});
 test('library swipe respects direction and vertical scrolling',()=>{
- assert.equal(librarySwipe(90,5,'surahs'),'bookmarks');assert.equal(librarySwipe(-90,5,'bookmarks'),'surahs');assert.equal(librarySwipe(40,2,'surahs'),'surahs');assert.equal(librarySwipe(80,120,'surahs'),'surahs');
+ assert.equal(librarySwipe(-90,5,'surahs'),'bookmarks');assert.equal(librarySwipe(90,5,'bookmarks'),'surahs');assert.equal(librarySwipe(40,2,'surahs'),'surahs');assert.equal(librarySwipe(80,120,'surahs'),'surahs');
 });
 test('240 ordered valid quarter boundaries cover all 60 hizbs',()=>{
  const index=JSON.parse(readFileSync('public/quran/index.json'));

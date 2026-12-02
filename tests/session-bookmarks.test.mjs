@@ -18,3 +18,9 @@ test('offline page dependency indexing matches the original complete dataset',()
  const fast=Array.from({length:604},()=>new Set());for(const v of index.verses)for(let p=v[4];p<=v[5];p++)fast[p-1].add(v[0]);
  for(let p=1;p<=604;p++)assert.deepEqual([...fast[p-1]],[...new Set(index.verses.filter(v=>v[4]<=p&&v[5]>=p).map(v=>v[0]))]);
 });
+test('revisiting an older recent page moves it first without duplicate entries',()=>{
+ const env={libraryOpen:false,VERSES:[1],bookmarks:[],bookmarkSessions:{},recent:[{page:10},{page:20},{page:30}],snapshot:()=>({surah:2,ayah:1,page:30}),saveLibrary(){}};
+ vm.createContext(env);const start=code.indexOf('function recordRecent(){'),end=code.indexOf('function syncBookmark()',start);
+ vm.runInContext(code.slice(start,end)+';recordRecent()',env);
+ assert.deepEqual(Array.from(env.recent,e=>e.page),[30,10,20]);assert.ok(env.recent[0].updatedAt>0);
+});

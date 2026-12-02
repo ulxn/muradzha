@@ -1,4 +1,4 @@
-import {pageHizbLabels,keepScreenAwake,librarySwipe,animateView,enterFullscreen,leaveFullscreen} from './mobile.js';
+import {isMobileView,pageHizbLabels,keepScreenAwake,librarySwipe,animateView,leaveFullscreen} from './mobile.js';
 import {QURAN_INDEX} from './quran-index.js';
 import {MUSHAF_INDEX} from './mushaf-index.js';
 import {OfflineDownload} from './offline.js';
@@ -25,9 +25,11 @@ const preferred={...(Object.keys(stored).length?stored:legacy),...config};
 const ranges=config.ranges&&typeof config.ranges==='object'?config.ranges:{};
 let libraryOpen=true,libraryTab=lastView.tab==='bookmarks'?'bookmarks':'surahs',practiceAnchor=preferred.practiceAnchor||null;
 const libraryKey='muradzha-library-v1',libraryData=readStored(libraryKey);
-let recent=Array.isArray(libraryData.recent)?libraryData.recent.filter(e=>e.page>=1&&e.page<=604&&SURAH_BY_ID.has(e.surah)).slice(0,3):[];
+let recent=Array.isArray(libraryData.recent)?libraryData.recent.filter(e=>e.page>=1&&e.page<=604&&SURAH_BY_ID.has(e.surah)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,3):[];
 let bookmarks=Array.isArray(libraryData.bookmarks)?libraryData.bookmarks.filter(p=>Number.isInteger(p)&&p>=1&&p<=604):[];
 const bookmarkSessions=libraryData.bookmarkSessions&&typeof libraryData.bookmarkSessions==='object'?libraryData.bookmarkSessions:{};
+const bookmarkAdded=libraryData.bookmarkAdded&&typeof libraryData.bookmarkAdded==='object'?libraryData.bookmarkAdded:{};
+bookmarks=[...new Set(bookmarks)].sort((a,b)=>(bookmarkAdded[b]||0)-(bookmarkAdded[a]||0));
 const safeNum=(value,fallback)=>Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=MAX?Number(value):fallback;
 const state={display:preferred.display==='ayah'?'ayah':'mushaf',surah:68,juz:null,from:safeNum(preferred.from,1),to:safeNum(preferred.to,MAX),mode:['word','phrase','verse'].includes(preferred.mode)?preferred.mode:'verse',dir:preferred.dir===-1?-1:1,meaning:preferred.meaning===true,cursor:0,units:[],previousKeys:new Set()};
 if(state.from>state.to){state.from=1;state.to=MAX;}
@@ -364,7 +366,6 @@ function showLoadError(error){
  $('surahError').hidden=false;
 }
 async function openSurah(number,opts={}){
- if(state.display==='mushaf'&&navigator.userActivation?.isActive)enterFullscreen();
  closeLibrarySearch();
  const s=SURAH_BY_ID.get(Number(number));if(!s)throw Error('Unknown surah');
  const token=++selectionGeneration;
@@ -518,10 +519,10 @@ function snapshot(){
  const page=state.display==='mushaf'?mushaf.page:MUSHAF_INDEX.verses.find(v=>v[0]===state.surah&&v[1]===ayah)?.[4]||1;
  return {showAll:mushaf.all,practiceAnchor:practiceAnchor?{...practiceAnchor,practiceAnchor:null}:null,display:state.display,surah:state.surah,ayah,page,juz:state.juz,from:state.from,to:state.to,mode:state.mode,dir:state.dir,meaning:state.meaning,cursor:state.cursor,mushafPosition:mushaf.position,mushafPage:page,resumePath:`/${state.display==='mushaf'?'mushaf':'ayat'}/${state.surah}/${ayah}`};
 }
-function saveLibrary(){writeStored(libraryKey,{recent,bookmarks,bookmarkSessions})}
+function saveLibrary(){writeStored(libraryKey,{recent,bookmarks,bookmarkSessions,bookmarkAdded})}
 function recordRecent(){
  if(libraryOpen||!VERSES.length)return;
- const entry=snapshot();if(bookmarks.includes(entry.page))bookmarkSessions[entry.page]=entry;recent=[entry,...recent.filter(e=>e.page!==entry.page)].slice(0,3);saveLibrary();
+ const entry={...snapshot(),updatedAt:Date.now()};if(bookmarks.includes(entry.page))bookmarkSessions[entry.page]=entry;recent=[entry,...recent.filter(e=>e.page!==entry.page)].slice(0,3);saveLibrary();
 }
 function syncBookmark(){
  const active=bookmarks.includes(mushaf.page),b=$('bookmarkPage');
@@ -562,12 +563,15 @@ function bookmarkContent(node,{name,page,juz,detail,recent=false}){
  if(detail)caption.append(make('small','recent-detail',detail));
  node.append(icon,caption,make('span','library-page',page));
 }
-function drawLibrary(){
- const panel=$('libraryResults');panel.replaceChildren();
+function drawLibrary(tab=libraryTab,panel=$('libraryResults')){
+ panel.replaceChildren();
+ if(panel===$('libraryResults')){
+ tabs.style.setProperty('--tab-position',libraryTab==='bookmarks'?'1':'0');
  $$('[data-library-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.libraryTab===libraryTab)));
  $('librarySearchToggle').hidden=libraryTab!=='surahs';
  if(libraryTab!=='surahs')closeLibrarySearch();
- if(libraryTab==='surahs'){
+ }
+ if(tab==='surahs'){
   const query=fold($('librarySearch').value);
   const found=QURAN_INDEX.surahs.filter(s=>fold(`${s.number} ${s.name} ${s.arabic}`).includes(query));
   if(query){for(const s of found)panel.append(librarySurahRow(s,null));}
@@ -594,7 +598,7 @@ function drawLibrary(){
   bookmarkContent(b,{name:'Surah '+names,page,juz:verseJuz(v[0],v[1])});
   b.onclick=()=>{const entry=bookmarkSessions[page];if(entry)resumeEntry(entry).catch(showLoadError);else{state.display='mushaf';openSurah(v[0],{page}).catch(showLoadError)}};
   const remove=make('button','icon-btn','×');remove.setAttribute('aria-label',`Remove page ${page} bookmark`);
-  remove.onclick=()=>{bookmarks=bookmarks.filter(p=>p!==page);delete bookmarkSessions[page];saveLibrary();drawLibrary()};
+  remove.onclick=()=>{bookmarks=bookmarks.filter(p=>p!==page);delete bookmarkSessions[page];delete bookmarkAdded[page];saveLibrary();drawLibrary()};
   row.append(b,remove);panel.append(row);
  }
 }
@@ -619,27 +623,69 @@ const searchToggle=make('button','icon-btn');searchToggle.id='librarySearchToggl
 searchToggle.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
 $('infoToggle').before(searchToggle);
 const searchHeader=make('div','library-search-header');searchHeader.hidden=true;
-const searchBack=make('button','icon-btn','←');searchBack.setAttribute('aria-label','Close search');searchBack.onclick=()=>{closeLibrarySearch();search.value='';drawLibrary();saveView();searchToggle.focus();};
+const searchBack=make('button','icon-btn');searchBack.innerHTML=backArrow();searchBack.setAttribute('aria-label','Close search');searchBack.onclick=()=>{closeLibrarySearch();search.value='';drawLibrary();saveView();searchToggle.focus();};
 searchHeader.append(searchBack,search);document.querySelector('.top').append(searchHeader);
 searchToggle.onclick=()=>{searchHeader.hidden=false;document.body.classList.add('library-search-open');searchToggle.setAttribute('aria-expanded','true');animateView(searchHeader);search.focus();};
 function closeLibrarySearch(){const h=document.querySelector('.library-search-header');if(h)h.hidden=true;document.body.classList.remove('library-search-open');$('librarySearchToggle')?.setAttribute('aria-expanded','false');}
 search.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLibrarySearch();searchToggle.focus();}});
-function switchLibraryTab(value){if(value===libraryTab)return;saveView();const direction=value==='bookmarks'?-1:1;libraryTab=value;drawLibrary();animateView(results,direction);window.scrollTo({top:libraryScroll[value]||0,behavior:'instant'});saveView();}
-let libraryTouch=null;
-library.addEventListener('touchstart',e=>{libraryTouch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
-library.addEventListener('touchcancel',()=>{libraryTouch=null;},{passive:true});
-library.addEventListener('touchend',e=>{if(!libraryTouch||activeDialog)return;const start=libraryTouch;libraryTouch=null;switchLibraryTab(librarySwipe(e.changedTouches[0].clientX-start.x,e.changedTouches[0].clientY-start.y,libraryTab));},{passive:true});
+function switchLibraryTab(value,animate=true){
+ if(value===libraryTab)return;
+ if(animate){startLibrarySlide(value);finishLibrarySlide(true);return;}
+ saveView();libraryTab=value;drawLibrary();window.scrollTo({top:libraryScroll[value]||0,behavior:'instant'});saveView();
+}
+let libraryTouch=null,librarySlide=null,suppressLibraryClickUntil=0;
+function startLibrarySlide(target){
+ if(librarySlide||target===libraryTab)return;
+ const width=library.clientWidth,direction=target==='bookmarks'?1:-1;
+ const preview=make('div','library-preview');preview.inert=true;preview.setAttribute('aria-hidden','true');drawLibrary(target,preview);
+ const top=results.offsetTop+(window.scrollY||0)-(libraryScroll[target]||0);
+ preview.style.top=top+'px';preview.style.maxHeight=((libraryScroll[target]||0)+window.innerHeight)+'px';library.append(preview);
+ librarySlide={target,width,direction,preview,offset:0};moveLibrarySlide(0);
+}
+function moveLibrarySlide(dx){
+ if(!librarySlide)return;const s=librarySlide;
+ s.offset=Math.max(-s.width,Math.min(s.width,dx));
+ results.style.transform=`translateX(${s.offset}px)`;
+ s.preview.style.transform=`translateX(${s.direction*s.width+s.offset}px)`;
+ tabs.style.setProperty('--tab-position',String((libraryTab==='bookmarks'?1:0)-s.offset/s.width));
+}
+function finishLibrarySlide(commit){
+ if(!librarySlide)return;const s=librarySlide;if(s.finishing)return;s.finishing=true;
+ const end=commit?-s.direction*s.width:0;
+ tabs.style.setProperty('--tab-position',(commit?s.target:libraryTab)==='bookmarks'?'1':'0');
+ const done=()=>{s.preview.remove();results.style.transform='';tabs.style.setProperty('--tab-position',libraryTab==='bookmarks'?'1':'0');librarySlide=null;if(commit)switchLibraryTab(s.target,false);};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!results.animate){done();return;}
+ const options={duration:240,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'};
+ const outgoing=results.animate([{transform:`translateX(${s.offset}px)`},{transform:`translateX(${end}px)`}],options);
+ const incoming=s.preview.animate([{transform:`translateX(${s.direction*s.width+s.offset}px)`},{transform:`translateX(${s.direction*s.width+end}px)`}],options);
+ Promise.all([outgoing.finished,incoming.finished]).catch(()=>{}).then(()=>{outgoing.cancel();incoming.cancel();done();});
+}
+library.addEventListener('click',e=>{if(performance.now()<suppressLibraryClickUntil){e.preventDefault();e.stopPropagation();}},{capture:true});
+library.addEventListener('touchstart',e=>{if(librarySlide)return;libraryTouch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,axis:null}:null;},{passive:true});
+library.addEventListener('touchmove',e=>{
+ if(!libraryTouch||activeDialog)return;
+ if(e.touches.length!==1){libraryTouch=null;finishLibrarySlide(false);return;}
+ const dx=e.touches[0].clientX-libraryTouch.x,dy=e.touches[0].clientY-libraryTouch.y;
+ if(!libraryTouch.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)libraryTouch.axis=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y';
+ if(libraryTouch.axis!=='x')return;
+ const target=dx<0?'bookmarks':'surahs';if(!librarySlide&&target===libraryTab)return;
+ e.preventDefault();startLibrarySlide(target);moveLibrarySlide(dx);
+},{passive:false});
+library.addEventListener('touchcancel',()=>{libraryTouch=null;finishLibrarySlide(false);},{passive:true});
+library.addEventListener('touchend',e=>{
+ const start=libraryTouch;libraryTouch=null;if(!start||!librarySlide)return;
+ suppressLibraryClickUntil=performance.now()+400;
+ const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
+ finishLibrarySlide(librarySwipe(dx,dy,libraryTab)!==libraryTab);
+},{passive:true});
 keepScreenAwake();
-let tapStart=null;
-$('mushafViewport').addEventListener('pointerdown',e=>{tapStart={x:e.clientX,y:e.clientY};},{passive:true});
-$('mushafViewport').addEventListener('pointerup',e=>{const start=tapStart;tapStart=null;if(!start||libraryOpen||activeDialog||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});
-document.addEventListener('click',e=>{if(!libraryOpen&&state.display==='mushaf'&&e.target.closest('.actions')&&!document.fullscreenElement)enterFullscreen();});
+for(const event of ['contextmenu','selectstart','dragstart'])$('mushafViewport').addEventListener(event,e=>{if(isMobileView()&&!libraryOpen&&state.display==='mushaf')e.preventDefault();});
 const bookmarkButton=make('button','nav-btn');bookmarkButton.id='bookmarkPage';bookmarkButton.type='button';
 bookmarkButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>';
-bookmarkButton.onclick=()=>{const entry=snapshot(),p=entry.page;if(bookmarks.includes(p)){bookmarks=bookmarks.filter(x=>x!==p);delete bookmarkSessions[p];}else{bookmarks=[p,...bookmarks];bookmarkSessions[p]=entry;}saveLibrary();syncBookmark()};
+bookmarkButton.onclick=()=>{const entry=snapshot(),p=entry.page;if(bookmarks.includes(p)){bookmarks=bookmarks.filter(x=>x!==p);delete bookmarkSessions[p];delete bookmarkAdded[p];}else{bookmarks=[p,...bookmarks];bookmarkSessions[p]=entry;bookmarkAdded[p]=Date.now();}saveLibrary();syncBookmark()};
 $('viewAll').before(bookmarkButton);
 $('surahToggle').removeAttribute('aria-haspopup');$('surahToggle').removeAttribute('aria-controls');$('surahToggle').title='Back to library';
-const arrow=make('span','library-back','←');arrow.setAttribute('aria-hidden','true');$('surahToggle').prepend(arrow);
+const arrow=make('span','library-back');arrow.innerHTML=backArrow();arrow.setAttribute('aria-hidden','true');$('surahToggle').prepend(arrow);
 $('from').value=String(state.from);$('to').value=String(state.to);
 const requestedSurah=Number(stored.surah)||68;
 const requestedJuz=Number(stored.juz)||null;
@@ -666,3 +712,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   }catch{/* Online use remains available without offline storage. */}
  },{once:true});
 }
+
+function backArrow(){return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';}

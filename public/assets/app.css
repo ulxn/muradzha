@@ -121,12 +121,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cu
 .qpc-word{display:inline-block;flex:none;opacity:0;line-height:1.5;white-space:nowrap;text-align:center;user-select:none;unicode-bidi:isolate}
 .qpc-word.revealed{opacity:1}.qpc-marker{border:0;background:none}.qpc-marker::before,.qpc-marker::after{content:none}
 .qpc-heading{position:relative;justify-content:center;font-family:"KFGQPC Hafs 20";font-size:37px}
-.surah-frame{position:absolute;inset:5px 0}
-.surah-frame svg{width:100%;height:100%;filter:grayscale(1) contrast(1.4);mix-blend-mode:multiply}
-html[data-theme="dark"] .surah-frame svg{filter:grayscale(1) contrast(1.4) invert(1);mix-blend-mode:screen}
-.surah-calligraphy{position:relative;min-width:55%;text-align:center;background:var(--surface);border:3px double var(--ink);border-radius:24px;padding:0 30px;line-height:1.4}
-.qpc-basmallah{justify-content:center}.qpc-basmallah svg{width:570px;height:64px;filter:grayscale(1) contrast(1.4);mix-blend-mode:multiply}
-html[data-theme="dark"] .qpc-basmallah svg{filter:grayscale(1) contrast(1.4) invert(1);mix-blend-mode:screen}
+.surah-frame{position:absolute;inset:5px 0;color:var(--ink)}
+.surah-frame svg{display:block;width:100%;height:100%}
+.surah-calligraphy{position:relative;max-width:57%;text-align:center;background:none;border:0;padding:0 12px;line-height:1.4;font-size:34px}
+.qpc-basmallah{justify-content:center;color:var(--ink)}
+.basmalah-calligraphy{font-family:"KFGQPC Hafs 20";font-size:43px;font-weight:400;font-synthesis:none;line-height:1.5;background:none}
 #mushafPage{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;direction:ltr;font-size:12px;line-height:20px;margin-top:8px}
 .page-side{display:flex;align-items:center}.page-side:first-child{justify-content:flex-end}.page-side:last-child{justify-content:flex-start}.page-side svg{width:20px;height:14px}
 body[data-display="mushaf"] .actions{grid-template-columns:1fr 58px 58px 1fr}
@@ -188,3 +187,42 @@ body:not(.library-open) #librarySearchToggle,body:not(.library-open) .brand-labe
 .library{touch-action:pan-y}html:fullscreen{overflow:auto;background:var(--bg)}
 body[data-display="mushaf"] .actions{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 @media(max-width:580px){.library-open .top-actions{gap:5px}.library-open .site-title{font-size:19px}.library-search-open .top{flex-wrap:nowrap}.library-search-header{gap:6px}.library-search-header .icon-btn{flex:none}}
+
+@media(pointer:coarse){
+ body[data-display="mushaf"] #mushafViewport{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+ body[data-display="mushaf"] #mushafViewport *{-webkit-user-drag:none}
+}
+.library{overflow-x:clip}
+/* The two library panels share a horizontal drag, with no fade or blank frame. */
+.library{position:relative}.library-preview{position:absolute;left:0;width:100%;pointer-events:none;background:var(--bg)}
+#libraryResults,.library-preview{backface-visibility:hidden}
+.library-search-open .top{gap:10px}
+.library-search-header .icon-btn{border:0;box-shadow:none;background:transparent}
+.library-search-header #librarySearch,.library-search-header #librarySearch:focus,.library-search-header #librarySearch:focus-visible{border:0!important;border-radius:0;background:transparent;box-shadow:none!important;outline:0;margin:0;padding:8px 0;color:var(--ink);font:inherit;font-size:20px;min-width:0}
+.library-search-header #librarySearch::placeholder{color:var(--muted);opacity:1}
+.library-search-header{gap:20px}.library-search-open .top-actions .icon-btn{border:0;background:transparent;box-shadow:none}
+.library{min-height:70dvh}.library-preview{overflow:hidden}
+.library-tabs{position:relative;--tab-position:0}
+.library-tabs::after{content:'';position:absolute;height:3px;bottom:0;left:0;width:50%;background:#b58126;transform:translateX(calc(var(--tab-position)*100%));pointer-events:none}
+.library-tabs button[aria-pressed="true"],html[data-theme="dark"] .library-tabs button[aria-pressed="true"]{border-bottom-color:transparent}
+html[data-theme="dark"] .library-tabs::after{background:#dfb661}
+
+/* Open controls retain their hit areas, focus indicators and pressed-state cues. */
+button,button:hover,button:active,button[aria-pressed="true"],#back,#primary,.library-search-open .top-actions .icon-btn{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:inherit}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.35}
+.icon-btn,.nav-btn{min-width:44px;min-height:44px}
+.actions{border:0;border-radius:0;box-shadow:none;background:var(--bg);backdrop-filter:none;gap:8px;padding:8px}
+#back .icon-img,#primary .icon-img{filter:none}
+html[data-theme="dark"] #back .icon-img,html[data-theme="dark"] #primary .icon-img{filter:invert(1)}
+.segment button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px;font-weight:700}
+#bookmarkPage[aria-pressed="true"]{color:#946500}html[data-theme="dark"] #bookmarkPage[aria-pressed="true"]{color:#f2c45c}
+.library-tabs button[aria-pressed="true"]{color:#956710}html[data-theme="dark"] .library-tabs button[aria-pressed="true"]{color:#dfb661}
+.session,.content,.settings-sheet,.source-section,.meaning,.footnote,.track,.selector-sheet{border-radius:0}
+.library-back{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:32px;margin-right:10px}
+.library-back svg{width:24px;height:24px}.surah-toggle{align-items:center;min-height:44px}
+.top-actions{gap:8px}.settings-head{gap:16px}.settings-inner{padding-top:8px}
+@media(max-width:580px){.top-actions{gap:4px}.library-open .top{padding:12px 16px 8px}.library-back{margin-right:6px}.settings-sheet{padding:18px}.site-title{line-height:1.35}}
+@media(hover:hover){button:hover{opacity:.76}}
+.segment{border:0;border-radius:0;background:transparent;box-shadow:none}
+.session,.content,.source-body,.translation-row,.bookmark-entry{border-radius:0}

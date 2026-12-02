@@ -23,15 +23,11 @@ export function keepScreenAwake(nav=navigator,doc=document){
 }
 export function librarySwipe(dx,dy,tab){
  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return tab;
- return dx>0?'bookmarks':'surahs';
+ return dx<0?'bookmarks':'surahs';
 }
 export function animateView(node,direction=1){
  if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches||!node.animate)return;
  node.animate([{opacity:.45,transform:`translateX(${direction*16}px)`},{opacity:1,transform:'translateX(0)'}],{duration:220,easing:'ease-out'});
-}
-export async function enterFullscreen(doc=document){
- if(doc.fullscreenElement||!doc.fullscreenEnabled)return false;
- try{await doc.documentElement.requestFullscreen({navigationUI:'hide'});return true;}catch{return false;}
 }
 export async function leaveFullscreen(doc=document){
  if(doc.fullscreenElement)try{await doc.exitFullscreen();}catch{}
@@ -41,3 +37,5 @@ export function pageHizbLabels(verses){
  const starts=HIZB_QUARTERS.map(([s,a])=>{const v=verses.find(v=>v[0]===s&&v[1]===a);if(!v)throw Error('Missing hizb boundary');return v[4];});
  return Array.from({length:604},(_,i)=>{let q=0;while(q+1<starts.length&&starts[q+1]<=i+1)q++;return `${['','¼ ','½ ','¾ '][q%4]}Hizb ${Math.floor(q/4)+1}`;});
 }
+
+export function isMobileView(){return matchMedia('(pointer: coarse)').matches;}

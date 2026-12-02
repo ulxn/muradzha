@@ -60,13 +60,12 @@ export class MushafReader{
     if(l.type==='surah_name'){
      line.classList.add('qpc-heading');
      const frame=document.createElement('span');frame.className='surah-frame';frame.setAttribute('aria-hidden','true');
-     frame.innerHTML=`<svg viewBox="0 4 660 86" preserveAspectRatio="none"><image href="${this.index.ornament}" width="660" height="165"/></svg>`;
+     frame.innerHTML=surahFrame();
      const name=document.createElement('span');name.className='surah-calligraphy';name.lang='ar';name.textContent='سُورَةُ '+this.names(l.surah);
      line.append(frame,name);
     }else if(l.type==='basmallah'){
      line.classList.add('qpc-basmallah');
-     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 91 660 72');svg.setAttribute('role','img');svg.setAttribute('aria-label','بسم الله الرحمن الرحيم');
-     const image=document.createElementNS('http://www.w3.org/2000/svg','image');image.setAttribute('href',this.index.ornament);image.setAttribute('width','660');image.setAttribute('height','165');svg.append(image);line.append(svg);
+     const text=document.createElement('span');text.className='basmalah-calligraphy';text.lang='ar';text.dir='rtl';text.textContent='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';line.append(text);
     }else{
      line.classList.add('qpc-ayah');if(l.centered)line.classList.add('centered');
      line.style.fontFamily='"'+face.family+'"';line.style.fontSize=fontSize+'px';
@@ -130,10 +129,12 @@ export class MushafReader{
  }
  fit(){
   if(!this.active)return;const width=this.viewport.clientWidth;let scale=width/640,available=0;
+  const mobile=matchMedia('(pointer: coarse)').matches;
+  const viewHeight=window.visualViewport?.height||innerHeight;
   if(this.landscape?.matches){
    const gap=24,half=(width-gap)/2,top=this.viewport.getBoundingClientRect().top;
    const nav=document.querySelector('.actions').getBoundingClientRect().height;
-   const height=Math.max(180,(window.visualViewport?.height||innerHeight)-Math.max(0,top)-nav-64);
+   const height=Math.max(180,viewHeight-Math.max(0,top)-nav-64);
    scale=Math.min(half/640,height/1110);
    for(const node of [this.node,this.companion]){
     const right=Number(node.dataset.page)%2===1;
@@ -142,9 +143,16 @@ export class MushafReader{
    this.viewport.classList.add('mushaf-spread');this.viewport.style.height=1110*scale+'px';return;
   }
   this.viewport.classList.remove('mushaf-spread');
-  if(matchMedia('(max-width:767px)').matches){const top=this.viewport.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?.height||innerHeight;const nav=document.querySelector('.actions').getBoundingClientRect().height;available=Math.max(120,vh-top-nav-66);scale=Math.min(scale,available/1110)}
+  if(mobile||matchMedia('(max-width:767px)').matches){const top=this.viewport.getBoundingClientRect().top+window.scrollY;const vh=viewHeight;const nav=document.querySelector('.actions').getBoundingClientRect().height;available=Math.max(120,vh-top-nav-66);scale=Math.min(scale,available/1110)}
   this.node.style.transform=`scale(${scale})`;this.node.style.left=(width-640*scale)/2+'px';this.viewport.style.height=Math.max(1110*scale,available)+'px';
  }
 }
 export function bookIcon(right){return `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 2h36v24H2zM20 2v24M4 2v24M6 2v24M34 2v24M36 2v24" fill="none" stroke="currentColor"/><path d="${right?'M21 3h12v22H21z':'M7 3h12v22H7z'}" fill="currentColor"/></svg>`}
 export function eyeIcon(all){return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${all?'<path d="m3 3 18 18"/>':''}</svg>`}
+
+// Resolution-independent ornament; no painted background or raster color inversion.
+export function surahFrame(){
+ const flower=(x,y)=>`<g transform="translate(${x} ${y})">${Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45})" d="M0 0C-11-9-7-19 0-23C7-19 11-9 0 0Z"/>`).join('')}<circle r="4"/></g>`;
+ const wing=`<path d="M12 12H122Q104 32 122 52H12Z M18 18Q48 8 68 32Q88 56 114 46 M18 46Q48 56 68 32Q88 8 114 18"/>${flower(42,32)}${flower(94,32)}`;
+ return `<svg viewBox="0 0 640 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path stroke-width="2" d="M2 2H638V62H2Z"/><path d="M7 7H633V57H7Z"/><g>${wing}</g><g transform="translate(640 0) scale(-1 1)">${wing}</g><path d="M145 8H495Q511 8 511 24V40Q511 56 495 56H145Q129 56 129 40V24Q129 8 145 8Z"/><path d="M150 12H490M150 52H490"/></svg>`;
+}
