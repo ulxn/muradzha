@@ -50,7 +50,7 @@ for(const [i,j] of index.juz.entries()){
 assert.equal(occ.size,6236,'Juz mapping must cover every ayah exactly once');
 assert.equal(occ.get('2:141'),1);assert.equal(occ.get('2:142'),2);assert.equal(occ.get('2:253'),3);
 assert.equal(occ.get('68:1'),29);assert.equal(occ.get('78:1'),30);
-for(const v of ['<title>Quran Мураджа</title>','<meta name="description" content="Qur\'an muraja\'ah corner">','<meta property="og:image" content="https://muradzha.pages.dev/assets/meta/og-preview.jpg">','id="surahToggle"','id="selectorTabJuz"','id="selectorTabAll"','id="surahSearch"','id="surahResults"','id="downloadAll"','id="sourcesHeading">МУРАДЖА • v'+version,'id="contextText" class="arabic-stage arabic"','id="sourcesToggle"'])assert.ok(html.includes(v),'Missing UI/metadata '+v);
+for(const v of ['<title>Quran Мураджа</title>','<meta name="description" content="Qur\'an muraja\'ah corner">','<meta property="og:image" content="https://muradzha.pages.dev/assets/meta/og-preview.jpg">','id="surahToggle"','id="selectorTabJuz"','id="selectorTabAll"','id="surahSearch"','id="surahResults"','id="downloadAll"','id="sourcesHeading">Мураджа • v'+version,'id="contextText" class="arabic-stage arabic"','id="sourcesToggle"'])assert.ok(html.includes(v),'Missing UI/metadata '+v);
 for(const str of ['KFGQPC Uthmanic Hafs v20','114 surahs','6,236','QuranEnc english_saheeh'])assert.ok(html.includes(str));
 for(const str of ['from \'./quran-index.js\'','muradzha-practice-v2','al-qalam-murojaah-v1','function drawSelector()','function openSurah(','function phrases(','function fits(','fetch(s.path','state.juz'])assert.ok(js.includes(str),'App regression '+str);
 assert.match(js,/function\s+makeMeaning\s*\(/,'Translation renderer must exist');

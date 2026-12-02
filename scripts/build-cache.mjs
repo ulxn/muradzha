@@ -59,7 +59,7 @@ if(!js.includes("from './quran-index.js'"))throw Error('App source must import l
 const jsUrl=await emit('app','js',js.replace("from './mobile.js'",`from '${mobileUrl}'`).replace("from './offline.js'",`from '${offlineUrl}'`).replace("from './quran-index.js'",`from '${indexUrl}'`).replace("from './mushaf-index.js'",`from '${mushafIndexUrl}'`).replace("from './mushaf.js'",`from '${mushafUrl}'`));
 const pagePath=join(pub,'index.html');
 let html=await readFile(pagePath,'utf8');
-html=html.replace(/МУРАДЖА • v\d+\.\d+\.\d+/g,'МУРАДЖА • v'+version);
+html=html.replace(/Мураджа • v\d+\.\d+\.\d+/g,'Мураджа • v'+version);
 const replacements=[
  [/src="\/assets\/(?:boot|build\/boot-[0-9a-f]+)\.js"/,`src="${bootUrl}"`],
  [/href="\/assets\/(?:fonts\/Hafs_20|build\/Hafs_20-[0-9a-f]+)\.woff2"/,`href="${fontUrl}"`],
@@ -68,7 +68,7 @@ const replacements=[
 ];
 for(const [re,val] of replacements){if(!re.test(html))throw Error('Missing build reference '+re);html=html.replace(re,val)}
 await writeFile(pagePath,html);
-const error=join(pub,'404.html');await writeFile(error,(await readFile(error,'utf8')).replace(/МУРАДЖА • v\d+\.\d+\.\d+/g,'МУРАДЖА • v'+version));
+const error=join(pub,'404.html');await writeFile(error,(await readFile(error,'utf8')).replace(/Мураджа • v\d+\.\d+\.\d+/g,'Мураджа • v'+version));
 const manifest=await readFile(join(pub,'manifest.webmanifest'));
 const icons=await Promise.all(['/assets/icons/app-192.png','/assets/icons/app-512.png','/assets/icons/revelation.png'].map(async p=>[p,digest(await readFile(join(pub,p.slice(1))))]));
 // Default Al-Qalam is part of shell; other 113 surahs are fetched/cached on demand.

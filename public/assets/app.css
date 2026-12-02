@@ -207,15 +207,14 @@ body[data-display="mushaf"] .actions{padding-bottom:max(8px,env(safe-area-inset-
 .library-tabs button[aria-pressed="true"],html[data-theme="dark"] .library-tabs button[aria-pressed="true"]{border-bottom-color:transparent}
 html[data-theme="dark"] .library-tabs::after{background:#dfb661}
 
-/* Open controls retain their hit areas, focus indicators and pressed-state cues. */
-button,button:hover,button:active,button[aria-pressed="true"],#back,#primary,.library-search-open .top-actions .icon-btn{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:inherit}
+/* Only site-header controls are unboxed; other controls keep their surfaces. */
+.top button,.top button:hover,.top button:active,.top button[aria-pressed="true"]{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:inherit}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button:disabled{opacity:.35}
 .icon-btn,.nav-btn{min-width:44px;min-height:44px}
-.actions{border:0;border-radius:0;box-shadow:none;background:var(--bg);backdrop-filter:none;gap:8px;padding:8px}
-#back .icon-img,#primary .icon-img{filter:none}
-html[data-theme="dark"] #back .icon-img,html[data-theme="dark"] #primary .icon-img{filter:invert(1)}
-.segment button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px;font-weight:700}
+.actions{gap:8px;padding:8px}
+
+.segment button[aria-pressed="true"]{font-weight:700}
 #bookmarkPage[aria-pressed="true"]{color:#946500}html[data-theme="dark"] #bookmarkPage[aria-pressed="true"]{color:#f2c45c}
 .library-tabs button[aria-pressed="true"]{color:#956710}html[data-theme="dark"] .library-tabs button[aria-pressed="true"]{color:#dfb661}
 .session,.content,.settings-sheet,.source-section,.meaning,.footnote,.track,.selector-sheet{border-radius:0}
@@ -224,5 +223,14 @@ html[data-theme="dark"] #back .icon-img,html[data-theme="dark"] #primary .icon-i
 .top-actions{gap:8px}.settings-head{gap:16px}.settings-inner{padding-top:8px}
 @media(max-width:580px){.top-actions{gap:4px}.library-open .top{padding:12px 16px 8px}.library-back{margin-right:6px}.settings-sheet{padding:18px}.site-title{line-height:1.35}}
 @media(hover:hover){button:hover{opacity:.76}}
-.segment{border:0;border-radius:0;background:transparent;box-shadow:none}
+
 .session,.content,.source-body,.translation-row,.bookmark-entry{border-radius:0}
+
+/* Section bands remain visibly distinct from surah rows in both themes. */
+:root{--library-section:#e5e3db;--library-section-ink:#4c473a}
+html[data-theme="dark"]{--library-section:#323c48;--library-section-ink:#e2d5b7}
+.library-heading{background:var(--library-section);color:var(--library-section-ink);border-block:1px solid var(--line);font-weight:600}
+button.library-heading{border-block:1px solid var(--line);font-weight:600}
+#back,#primary,#back:hover,#primary:hover,#back:active,#primary:active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meaning-toggle,.version-button,.spread-footer button{border:1px solid var(--line);background:var(--soft);padding:8px 12px}
+.bookmark-entry>.icon-btn{border:1px solid var(--line);background:var(--soft)}

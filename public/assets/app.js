@@ -410,7 +410,7 @@ async function openSurah(number,opts={}){
  else practiceAnchor=null;
  if(opts.restore||opts.resume){const entry=opts.restore||stored;mushaf.all=entry.showAll===true;practiceAnchor=mushaf.all?localPracticeAnchor(entry.practiceAnchor,snapshot()):null;}
 
- document.title=`${s.name} • МУРАДЖА`;
+ document.title=`${s.name} • Мураджа`;
  if(libraryOpen){saveView();history.replaceState({libraryTab},'','/');history.pushState({reader:true,libraryTab},'',`/${state.display==='mushaf'?'mushaf':'ayat'}/${s.number}/${opts.ayah||1}`);}
  libraryOpen=false;document.body.classList.remove('library-open');$('library').hidden=true;
  document.querySelector('.brand-label').textContent='';
