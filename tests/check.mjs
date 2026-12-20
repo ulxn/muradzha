@@ -50,11 +50,12 @@ for(const [i,j] of index.juz.entries()){
 assert.equal(occ.size,6236,'Juz mapping must cover every ayah exactly once');
 assert.equal(occ.get('2:141'),1);assert.equal(occ.get('2:142'),2);assert.equal(occ.get('2:253'),3);
 assert.equal(occ.get('68:1'),29);assert.equal(occ.get('78:1'),30);
-for(const v of ['<title>Quran Мураджа</title>','<meta name="description" content="Qur\'an muraja\'ah corner">','<meta property="og:image" content="https://muradzha.pages.dev/assets/meta/og-preview.jpg">','id="surahToggle"','id="selectorTabJuz"','id="selectorTabAll"','id="surahSearch"','id="surahResults"','id="downloadAll"','id="sourcesHeading">Мураджа • v'+version,'id="contextText" class="arabic-stage arabic"','id="sourcesToggle"'])assert.ok(html.includes(v),'Missing UI/metadata '+v);
-for(const str of ['KFGQPC Uthmanic Hafs v20','114 surahs','6,236','QuranEnc english_saheeh'])assert.ok(html.includes(str));
-for(const str of ['from \'./quran-index.js\'','muradzha-practice-v2','al-qalam-murojaah-v1','function drawSelector()','function openSurah(','function phrases(','function fits(','fetch(s.path','state.juz'])assert.ok(js.includes(str),'App regression '+str);
-assert.match(js,/function\s+makeMeaning\s*\(/,'Translation renderer must exist');
-assert.ok(css.includes('.surah-toggle')&&css.includes('.juz-group')&&css.includes('.verse-number::before'));
+for(const v of ['<title>Quran Мураджа</title>','<meta name="description" content="Qur\'an muraja\'ah corner">','<meta property="og:image" content="https://muradzha.pages.dev/assets/meta/og-preview.jpg">','id="surahToggle"','id="settingsToggle"','id="infoToggle"','id="ayahSheet"','id="downloadAll"','id="mushafViewport"','id="mushafPage"','id="viewAll"','id="translateAyah"','id="saveAyah"','id="clearAll"'])assert.ok(html.includes(v),'Missing '+v);
+assert.ok(html.includes('Мураджа • v'+version));
+for(const str of ['KFGQPC Uthmanic Hafs v20','114 surahs','6,236','QuranEnc english_saheeh','indonesian_affairs'])assert.ok(html.includes(str));
+for(const str of ["from './quran-index.js'",'muradzha-practice-v2','al-qalam-murojaah-v1','function drawLibrary(','function openSurah(','function showTranslation(','fetch(s.path','readerHistory(history','readerGestures(session'])assert.ok(js.includes(str),'App regression '+str);
+for(const old of ['data-display="ayah"','meaningToggle','translation-row','data-dir=','data-display="ayat"','id="selector"'])assert.ok(!html.includes(old),'Obsolete UI '+old);
+assert.ok(css.includes('.surah-toggle')&&css.includes('.library-heading')&&css.includes('.reading-focus'));
 assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
 assert.ok(!/url\(['"]?https?:\/\//.test(css));
 const font=read('assets/fonts/Hafs_20.woff2');assert.equal(font.toString('ascii',0,4),'wOF2');
@@ -65,6 +66,13 @@ const precache=JSON.parse(sw.match(/const PRECACHE = Object\.freeze\((\[[^;]+\])
 const onDemand=JSON.parse(sw.match(/const QURAN_ASSETS = Object\.freeze\((\[[^;]+\])\);/)[1]);
 const mushaf=JSON.parse(text('mushaf/index.json'));
 assert.equal(onDemand.length,114+mushaf.assets.length);assert.ok(precache.length>=8&&precache.length<=20);
+const idFile=precache.find(([path])=>path.startsWith('/assets/build/indonesian-'))?.[0];
+assert.ok(idFile,'Indonesian meanings are required in the offline shell');
+const {verifyTranslation}=await import('../scripts/indonesian.mjs');
+verifyTranslation(JSON.parse(text(idFile.slice(1))),index.surahs);
+const app=text(precache.find(([url])=>/^\/assets\/build\/app-.*\.js$/.test(url))[0].slice(1));
+assert.ok(!app.includes('__INDONESIAN_')&&app.includes(idFile));
+for(const match of app.matchAll(/from '([^']+)'/g))assert.ok(precache.some(([path])=>path===match[1]),'Missing module '+match[1]);
 for(const [url,h] of precache){assert.equal(hash(url==='/'?read('index.html'):read(url.slice(1))),h,`SW stale hash ${url}`);}
 assert.ok(precache.some(([p])=>p===index.surahs[67].path),'Default surah must be available offline');
 assert.ok(precache.every(([p])=>!p.startsWith('/quran/')||p===index.surahs[67].path),'Do not precache all 114 surahs');

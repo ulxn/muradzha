@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const code=readFileSync(new URL('../public/assets/app.js',import.meta.url),'utf8');
-const segment=code.slice(code.indexOf('function localPracticeAnchor('),code.indexOf('function render(opts='));
+const segment=code.slice(code.indexOf('function localPracticeAnchor('),code.indexOf('function changeMode('));
 function harness(anchor,all=true){
  const current={surah:68,display:'mushaf',from:1,to:52,ayah:35,page:565,mushafPage:565,mushafPosition:35,showAll:all};
  const env={practiceAnchor:anchor,mushaf:{busy:false,all,toggleAll(){this.all=!this.all}},snapshot:()=>({...current}),$:()=>({addEventListener:(type,fn)=>env.click=fn}),resumeEntry:async entry=>{env.resumed=entry},showLoadError:e=>{throw e}};

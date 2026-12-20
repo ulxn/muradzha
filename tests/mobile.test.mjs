@@ -1,3 +1,4 @@
+import {readerHistory} from '../public/assets/reading.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {keepScreenAwake,librarySwipe,leaveFullscreen,hizbLabel,HIZB_QUARTERS} from '../public/assets/mobile.js';
@@ -31,10 +32,19 @@ test('page metadata includes boundaries beginning partway down a page',async()=>
  assert.equal(labels[563],'¼ Hizb 57');assert.equal(labels[564],'¼ Hizb 57');assert.equal(labels[565],'½ Hizb 57');
 });
 test('reader history replaces ayah changes and keeps a root origin for deep links',()=>{
- const app=readFileSync('public/assets/app.js','utf8');
- assert.ok(app.includes("history.replaceState({libraryTab},'','/');history.pushState({reader:true,libraryTab}"));
- assert.ok(app.includes("history.replaceState({reader:true,libraryTab},'',path)"));
- assert.ok(app.includes("if(!libraryOpen&&history.state?.reader)history.back()"));
+ for(const tab of ['bookmarks','surahs']){
+  const stack=[{url:'/mushaf/68/35',state:null}];
+  const history={get state(){return stack.at(-1).state;},
+   replaceState(state,_,url){stack[stack.length-1]={state,url};},
+   pushState(state,_,url){stack.push({state,url});}};
+  readerHistory(history,tab,'/mushaf/68/35');
+  readerHistory(history,tab,'/mushaf/68/35');
+  readerHistory(history,tab,'/mushaf/68/36');
+  assert.equal(stack.length,2);
+  assert.equal(stack.pop().url,'/mushaf/68/36');
+  assert.deepEqual(stack.pop(),{state:{libraryTab:tab},url:'/'});
+  assert.equal(stack.length,0);
+ }
  const manifest=JSON.parse(readFileSync('public/manifest.webmanifest'));
  assert.equal(manifest.name,'Quran Мураджа');assert.equal(manifest.display,'standalone');
 });

@@ -1,20 +1,46 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const js=readFileSync('public/assets/app.js','utf8');
-test('three practice modes and original Qur’an Uthmani verse marker are preserved',()=>{
- for(const marker of ['word','phrase','verse'])assert.ok(js.includes(`'${marker}'`));
- assert.ok(js.includes('marker.dataset.digits=String(verse).length'));
- assert.ok(js.includes('font')===false||js.includes('document.fonts.ready'));
- assert.ok(js.includes('makeMeaning()')&&js.includes("$('meaningToggle')"));
-});
-test('search covers numeric Arabic and Latin, with correct selected juz ranges',()=>{
- assert.ok(js.includes("fold(`${s.number} ${String(s.number).padStart(3,'0')} ${s.name} ${s.arabic}`)"));
- assert.ok(js.includes('scoped?scoped.from:1'));
- assert.ok(js.includes('scoped?scoped.to:s.ayahs'));
-});
-test('revert to 1.15.10 never overwrites its local preference key',()=>{
- assert.ok(js.includes("const storeKey='muradzha-practice-v2'"));
- assert.ok(js.includes("readStored('al-qalam-murojaah-v1')"));
+import {buildLookup,normalizeBookmarks,normalizeMode,restoredPosition,validEntry,modes} from '../public/assets/reading.js';
+import {makeSteps} from '../public/assets/mushaf.js';
+import {MUSHAF_INDEX as index} from '../public/assets/mushaf-index.js';
+import vm from 'node:vm';
+const js=readFileSync('public/assets/app.js','utf8'),html=readFileSync('public/index.html','utf8');
+const lookup=buildLookup(index);
+test('mushaf-only settings have paper, language and practice controls and no translation row',()=>{
+ assert.deepEqual([...html.matchAll(/data-mode="(.*?)"/g)].map(m=>m[1]),modes);
+ assert.deepEqual([...html.matchAll(/data-language="(.*?)"/g)].map(m=>m[1]),['en','id','both']);
+ assert.deepEqual([...html.matchAll(/data-appearance="(.*?)"/g)].map(m=>m[1]),['light','paper','dark']);
+ assert.doesNotMatch(html,/meaningToggle|translation-row|id="shuffle"|data-display="ayah"/);
+ assert.match(html,/id="ayahSheet"/);assert.ok(js.includes("readStored('al-qalam-murojaah-v1')"));
  assert.ok(!js.includes("localStorage.setItem('al-qalam-murojaah-v1'"));
+});
+test('search supports numeric, Arabic and Latin input, including padded and Arabic numbers',()=>{
+ const env={};
+ vm.runInNewContext(js.slice(js.indexOf('const fold='),js.indexOf('const storeKey='))+'this.normalize=fold;',env);
+ assert.equal(env.normalize('Al-Qalām'),'alqalam');assert.equal(env.normalize('الْقَلَمِ'),'القلم');
+ assert.equal(env.normalize('٠٦٨'),'068');assert.equal(env.normalize('۶۸'),'68');
+ assert.ok(js.includes("String(s.number).padStart(3,'0')"));
+});
+test('all juz starts resolve to printable ayat, including the second and third sections of Al-Baqarah',()=>{
+ const quran=JSON.parse(readFileSync('public/quran/index.json'));
+ for(const j of quran.juz){
+  const s=j.items[0];assert.deepEqual(j.start,[s.surah,s.from]);
+  const v=lookup.verses.get(j.start.join(':'));assert.ok(v);assert.ok(lookup.pages[v[4]-1].includes(v));
+ }
+ assert.equal(quran.juz[2].items[0].from,253);
+});
+test('ayah bookmarks are independently deduplicated, validated and newest first',()=>{
+ const a={surah:68,ayah:35,page:565,addedAt:10},b={...a,ayah:36,addedAt:11},c={...a,addedAt:12};
+ const saved=normalizeBookmarks([a,b,null,c,{...a,page:1},{...b,ayah:999}],lookup);
+ assert.deepEqual(saved,[c,b]);assert.equal(validEntry({...a,page:566},lookup),false);
+});
+test('retired ayah display resumes Al-Qalam 35 on 565 and keeps 36 hidden',()=>{
+ for(const mode of modes){
+  const steps=makeSteps(index,{mode,surah:68,from:1,to:52,dir:1});
+  const pos=restoredPosition(steps,{display:'ayah',ayah:35,mode,mushafPosition:0,page:565});
+  assert.equal(steps[pos-1].verse,35);assert.equal(steps[pos-1].page,565);assert.equal(steps[pos].verse,36);
+  assert.equal(restoredPosition(steps,{mode,display:'mushaf',ayah:35,mushafPosition:pos,page:565}),pos);
+ }
+ assert.equal(normalizeMode('invalid'),'verse');
 });

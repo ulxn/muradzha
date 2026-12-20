@@ -9,7 +9,7 @@ const shell=JSON.parse(raw.match(/const PRECACHE = Object\.freeze\((\[[^;]+\])\)
 const quran=JSON.parse(raw.match(/const QURAN_ASSETS = Object\.freeze\((\[[^;]+\])\);/)[1]);
 const cacheKey=raw.match(/const CACHE = '([^']+)';/)[1];
 const lookup=new Map([...shell,...quran]);
-const fixture=new Map([...lookup.keys()].map(p=>[p,readFileSync(p==='/'?'public/index.html':'public'+p)]));
+const fixture=new Map(lookup.keys().map(p=>[p,readFileSync(p==='/'?'public/index.html':'public'+p)]));
 const absolute=x=>new URL(typeof x==='string'?x:x.url,origin).href;
 class Store{
  constructor({blocked=false}={}){this.buckets=new Map();this.blocked=blocked}
@@ -93,4 +93,43 @@ test('storage blocked does not break online navigation',async()=>{
 test('unknown route and newer hashed files are not served stale',async()=>{
  const w=makeWorker();assert.equal(await w.get('/new/path'),null);
  assert.equal(await w.get('/assets/build/future-1234.js','cors'),null);
+});
+
+test('installed app upgrades preserve downloaded pages, fonts, bookmarks storage and unrelated caches',async()=>{
+ const store=new Store(),w=makeWorker(store);
+ const prior='muradzha-shell-v3.4.5-previous';
+ const old=await store.open(prior),data=await store.open('muradzha-quran-v2');
+ await old.put('/',new Response('old app'));
+ const local=await store.open('other-site');
+ await local.put('/unrelated',new Response('unrelated'));
+ const assets=quran.filter(([p])=>!shell.some(([s])=>s===p));
+ const samples=[assets.find(([p])=>p.startsWith('/quran/')),assets.find(([p])=>p.endsWith('.woff2')),assets.find(([p])=>p.startsWith('/mushaf/')&&p.endsWith('.json'))];
+ for(const [path] of samples)await data.put(path,new Response(fixture.get(path)));
+ const reuse=shell.find(([path])=>path.includes('/build/')&&path.endsWith('.woff2'))[0];
+ await old.put(reuse,new Response(fixture.get(reuse)));
+ await w.install();
+ assert.ok((await store.keys()).includes(prior));
+ assert.ok(!w.calls.some(c=>c.path===reuse));
+ await w.activate();
+ assert.deepEqual((await store.keys()).sort(),['other-site','muradzha-quran-v2',cacheKey].sort());
+ w.net.offline=true;
+ const before=w.calls.length;
+ for(const [path] of samples)assert.deepEqual(Buffer.from(await (await w.get(path,'cors')).arrayBuffer()),fixture.get(path));
+ const id=shell.find(([p])=>p.includes('/indonesian-'))[0];
+ assert.deepEqual(Buffer.from(await (await w.get(id,'cors')).arrayBuffer()),fixture.get(id));
+ assert.equal(w.calls.length,before);
+ assert.deepEqual(Buffer.from(await (await w.get('/mushaf/68/35')).arrayBuffer()),fixture.get('/'));
+ assert.deepEqual(Buffer.from(await (await w.get('/ayat/68/35')).arrayBuffer()),fixture.get('/'));
+ assert.doesNotMatch(raw,/localStorage|indexedDB\.deleteDatabase/);
+});
+test('incomplete update never replaces an installed shell or removes earlier data',async()=>{
+ const store=new Store(),w=makeWorker(store),prior='muradzha-shell-v3.4.5-previous';
+ await (await store.open(prior)).put('/',new Response('previous release'));
+ await (await store.open('muradzha-quran-v2')).put('/saved',new Response('saved page'));
+ w.net.badPath=shell.find(([path])=>path.includes('/indonesian-'))[0];
+ await assert.rejects(w.install(),/integrity mismatch/);
+ assert.equal(w.activations(),0);
+ assert.deepEqual(await store.keys(),[prior,'muradzha-quran-v2']);
+ assert.equal(await (await (await store.open(prior)).match('/')).text(),'previous release');
+ assert.equal(await (await (await store.open('muradzha-quran-v2')).match('/saved')).text(),'saved page');
 });

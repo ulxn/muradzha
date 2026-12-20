@@ -26,68 +26,87 @@
 <title>Quran Мураджа</title>
 <style>
 html[data-boot] .shell,html[data-boot] .actions{visibility:hidden!important;pointer-events:none!important}
-html{background:#f7f6f3}html[data-theme="dark"]{background:#10151b}
+html{background:#f7f6f3}html[data-theme="paper"]{background:#fff4cd}html[data-theme="dark"]{background:#10151b}
 #bootStatus{position:fixed;inset:0;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;font:16px/1.5 system-ui;color:#212834;background:#f7f6f3;z-index:9999}
-html[data-theme="dark"] #bootStatus{color:#e9e8e2;background:#10151b}
+html[data-theme="paper"] #bootStatus{background:#fff4cd}html[data-theme="dark"] #bootStatus{color:#e9e8e2;background:#10151b}
 #bootStatus[hidden]{display:none}#bootStatus a{color:inherit}
 </style>
-<script src="/assets/build/boot-1a592f99bd6266c9.js"></script>
+<script src="/assets/build/boot-e42ad743f854ba06.js"></script>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/build/Hafs_20-678895d64d763301.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/build/app-645e22972323c664.css">
-<script type="module" src="/assets/build/app-458a5e2ab4409265.js"></script>
+<link rel="stylesheet" href="/assets/build/app-c4b55fdca4ac6575.css">
+<script type="module" src="/assets/build/app-bb10c0a4681a1104.js"></script>
 </head>
-<body>
-<div id="bootStatus" role="status"><span id="bootMessage">Loading Мураджа…</span><a id="bootRetry" href="" hidden>Retry</a><noscript>Enable JavaScript to open Мураджа.</noscript></div>
+<body class="library-open" data-display="mushaf">
+<div id="bootStatus" role="status" hidden><span id="bootMessage"></span><a id="bootRetry" href="" hidden>Retry</a></div>
+<noscript>Enable JavaScript to open Мураджа.</noscript>
 <main class="shell">
+  <div id="chrome">
   <header class="top">
-    <h1 class="site-title"><button id="surahToggle" class="surah-toggle" type="button" aria-controls="selector" aria-haspopup="dialog" aria-expanded="false" title="Choose surah or juz"><span class="brand-label">Quran Мураджа</span><span id="surahLabel"></span><span class="title-chevron" aria-hidden="true">⌄</span></button></h1>
+    <h1 class="site-title"><span class="brand-label">Quran Мураджа</span>
+      <button id="surahToggle" class="surah-toggle" type="button" aria-label="Back to library"><span class="library-back" aria-hidden="true"></span><span class="reader-title"><span id="surahLabel"></span><small id="readerDetail"></small></span></button>
+    </h1>
     <nav class="top-actions" aria-label="Display and practice controls">
       <button id="infoToggle" class="icon-btn" type="button" aria-label="App information and offline storage" aria-haspopup="dialog" aria-controls="sources" aria-expanded="false" title="App information"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button>
       <button id="settingsToggle" class="icon-btn" type="button" aria-controls="settings" aria-expanded="false" aria-label="Open practice settings" title="Practice settings"><img class="icon-img" src="data:image/webp;base64,UklGRoYAAABXRUJQVlA4THoAAAAvX8AXEA8wIqMxIfMf8GBV21YUhgBEMArRMJpRiOHM6HHE74j+K3LbtpGv6ZL7CvGrGTWxGyJ0QB8sMAQH+BAIsx9ZQxX3XYQPgT2wH/bGPtlz09W00Ut71XietsTq8FUBXxskWQgasKNu4d/Se9kD+mFv7PPE8+9FAA==" alt=""></button>
       <button id="theme" class="icon-btn" type="button" aria-label="Switch theme" title="Switch theme"><img id="themeIconImg" class="icon-img" src="data:image/webp;base64,UklGRpAAAABXRUJQVlA4TIMAAAAvX8AXEA8wIqMxIfMf8HBc21arPMzZEiyF0qA0SvklMDSwOCauOQwj+j8B9tsulDRWcl8pTqlKxMQUlE7KXtlqG6VI9W6s7xSfLj3J5un8nSLhbmiuZbf0hcpYWgsFL2wJEs761zKsO3etA7DrCQiNCPiGVVi3CoxbGVwrEUwsY+VvDQA=" data-dark-icon="data:image/webp;base64,UklGRvgAAABXRUJQVlA4TOsAAAAvX8AXEA8wIqMxIfMf8IBcW08G5cN4DjspATvBkuyA2Bl2QgksZ0YO3yKJ/7qO6P8E4H+65FfTd41k1JliRjIrmylmFrOyGRUALmK0mZ0Mujlwj+neToA274JVR/WecajFe1RSsodB5rtgkgXhImt0IVu0yR6duhgxD6ZINFImUCLgRB3YwTDZLL424PIB1p8AjPd1YGe4aiQgcN6RwAAUZYryeMepiwg32aML2aJF1uBpkiWYg8z33noh5cG7yCGqt9Oq2rwDAN3r5jjazE5mVHMRM4tZ2YyMUTCLUTEjGySj4sAgvSv+/f58AA==" data-light-icon="data:image/webp;base64,UklGRpAAAABXRUJQVlA4TIMAAAAvX8AXEA8wIqMxIfMf8HBc21arPMzZEiyF0qA0SvklMDSwOCauOQwj+j8B9tsulDRWcl8pTqlKxMQUlE7KXtlqG6VI9W6s7xSfLj3J5un8nSLhbmiuZbf0hcpYWgsFL2wJEs761zKsO3etA7DrCQiNCPiGVVi3CoxbGVwrEUwsY+VvDQA=" alt=""></button>
     </nav>
   </header>
-  <div id="selectorBackdrop" class="sheet-backdrop" hidden></div>
-  <section id="selector" class="settings-sheet selector-sheet" role="dialog" aria-modal="true" aria-labelledby="selectorHeading" hidden>
-    <div class="settings-head"><div><h2 class="settings-title" id="selectorHeading">Choose Surah</h2><p class="selector-subtitle">114 Surahs · 30 Juz</p></div><button id="selectorClose" class="icon-btn settings-close" type="button" aria-label="Close surah selector">×</button></div>
-    <label class="sr-only" for="surahSearch">Search surah name, number, or Arabic</label>
-    <input id="surahSearch" class="surah-search" type="search" placeholder="Search surah, number, Arabic…" autocomplete="off" inputmode="search">
-    <div class="selector-tabs" role="group" aria-label="Surah grouping"><button id="selectorTabJuz" type="button" aria-pressed="true">By Juz</button><button id="selectorTabAll" type="button" aria-pressed="false">All Surahs</button></div>
-    <p id="surahError" class="selector-error" role="alert" hidden></p>
-    <div id="surahResults" class="surah-results" aria-live="polite"></div>
+  </div>
+  <div id="ayahSheetBackdrop" class="sheet-backdrop" hidden></div>
+  <section id="ayahSheet" class="settings-sheet ayah-sheet" role="dialog" aria-modal="true" aria-labelledby="ayahHeading" hidden>
+    <div class="settings-head">
+      <div><h2 id="ayahHeading" class="settings-title"></h2><div id="ayahDetail"></div></div>
+      <button class="icon-btn settings-close" type="button" id="ayahSheetClose" aria-label="Close ayah actions">×</button>
+    </div>
+    <div class="ayah-actions">
+      <button type="button" id="saveAyah" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span></span></button>
+      <button type="button" id="translateAyah" aria-controls="ayahMeaning" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 2v3M5 8q2 5 6 7m1-10c-1 6-5 10-10 12m10 5 5-13 5 13m-8-4h6"/></svg>Translation</button>
+    </div>
+    <div id="ayahMeaning" aria-live="polite" hidden></div>
   </section>
   <div id="settingsBackdrop" class="sheet-backdrop" hidden></div>
   <section id="settings" class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
     <div class="settings-head"><div class="settings-title" id="settingsHeading">Practice Settings</div><button id="settingsClose" class="icon-btn settings-close" type="button" aria-label="Close settings"><img class="icon-img" src="data:image/webp;base64,UklGRtQAAABXRUJQVlA4TMgAAAAvX8AXEA8wIqMxIfMf8HBb27aUHMAh1A6wDDNbsoCxNEuhBMNZhnff/SlhRP8ZuG3bSO3tqcSvYNaMrbIL9soxOCnP4K98K6CvhH8Dt74R+jXc82oDXZ9Ot/C4pscOeh70K99W6Xp9AOSb8kKQ74pWEhOtJBZaWSy0slhoZbHQymKhlcVCK4sZLej7yvDvMXyv4MQKK3/aP+a9vK+vg6+Pr1uhnr7Ovv6+L75fvo++v77vhTz4nLj8lHLl82Zz6PPpc1vI84wYAA==" alt=""></button></div>
     <div class="settings-inner">
-      <div class="setting-block"><div class="setting-title"><span class="setting-label">Display mode</span></div><div class="segment" role="group" aria-label="Display mode"><button type="button" data-display="mushaf" aria-pressed="true">Mushaf</button><button type="button" data-display="ayah" aria-pressed="false">Per ayat</button></div></div><div class="setting-block">
-        <div class="setting-title"><img class="icon-img" src="data:image/webp;base64,UklGRqoAAABXRUJQVlA4TJ0AAAAvX8AXEA8wIqMxIfMf8HAbSVLEgHVhXKikhiJRCufpo2r17SDrMSP6r7Bt2ybpVrp9Rftx3slmkFWSrUEmdSBSABkrgWQBUEwHrxGFkxd08kJOWn8CIzOewEilgam+hk9USAe72DpKJ5tWGkvp981S8DtwsRnmaXwvuO/Xewf+L/5H/F/+d9LD7h1QP6wr1hvr8EN9VrKeNzr/u7wBAA==" alt=""><span class="setting-label">Practice Mode</span></div>
-        <div class="segment" role="group" aria-label="Practice mode"><button type="button" data-mode="word">Word</button><button type="button" data-mode="phrase">Phrase</button><button type="button" data-mode="verse">Verse</button></div>
-        <p class="setting-help" id="modeHelp">Recall a complete verse at a time.</p>
+      <div class="setting-block">
+        <div class="setting-title" id="themeLabel">Theme</div>
+        <div class="segment theme-picker" role="group" aria-labelledby="themeLabel">
+          <button type="button" data-appearance="light">Light</button>
+          <button type="button" data-appearance="paper">Paper</button>
+          <button type="button" data-appearance="dark">Dark</button>
+        </div>
       </div>
       <div class="setting-block">
-        <div class="setting-title"><img class="icon-img" src="data:image/webp;base64,UklGRogAAABXRUJQVlA4THsAAAAvX8AXEA8wIqMxIfMf8HAb23bUSHhRSAmUIjqD0lQKJRB6Zz+hSSP6PwHh7LZU7EKJGso0WaS0+Uy7NWXqaIrSBclUU9rslilSkEwNJbpQ0Jb+wCvdpU9SaKQH/WiSMu12m4Ee9KGJPvSggcqUAtqPHjRSoZ7Cna50HgEA" alt=""><span class="setting-label">Direction</span></div>
-        <div class="segment" role="group" aria-label="Recall direction"><button type="button" data-dir="-1">Before</button><button type="button" data-dir="1">After</button></div>
-        <p class="setting-help" id="directionHelp">After: continue with the following text.</p>
+        <div class="setting-title" id="practiceLabel">Practice mode</div>
+        <div class="segment" role="group" aria-labelledby="practiceLabel">
+          <button type="button" data-mode="letter">Letter</button>
+          <button type="button" data-mode="phrase">Phrase</button>
+          <button type="button" data-mode="verse">Verse</button>
+        </div>
+        <p class="setting-help" id="modeHelp"></p>
       </div>
       <div class="setting-block">
-        <div class="setting-title"><img class="icon-img" src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4TDoAAAAvX8AXEA8wIqMxIfMf8GDbSJKi8S7subCZ8RmsiP5PAB6s45zjJjK2otgNMQf1B3CxitwZXIvYwfME" alt=""><label class="setting-label" for="from">Verse Range</label></div>
-        <div class="range-row"><input id="from" type="number" min="1" max="286" step="1" inputmode="numeric" aria-label="First verse" value="1"><span class="dash">to</span><input id="to" type="number" min="1" max="286" step="1" inputmode="numeric" aria-label="Last verse" value="52"></div>
-        <p class="range-help" id="rangeHelp">Valid range: 1–52.</p><button id="apply" class="apply-btn" type="button">Apply range</button>
+        <div class="setting-title" id="langLabel">Translation language</div>
+        <div class="segment" role="group" aria-labelledby="langLabel">
+          <button type="button" data-language="en">English</button>
+          <button type="button" data-language="id">Indonesia</button>
+          <button type="button" data-language="both">Both</button>
+        </div>
+        <p class="setting-help">Press and hold a visible ayah to bookmark it or read its translation.</p>
       </div>
     </div>
   </section>
   <div id="sourcesBackdrop" class="sheet-backdrop" hidden></div>
   <section id="sources" class="settings-sheet source-sheet" role="dialog" aria-modal="true" aria-labelledby="sourcesHeading" hidden>
-    <div class="settings-head"><h2 class="settings-title" id="sourcesHeading">Мураджа • v3.4.5</h2><button id="sourcesClose" class="icon-btn settings-close" type="button" aria-label="Close source details"><img class="icon-img" src="data:image/webp;base64,UklGRtQAAABXRUJQVlA4TMgAAAAvX8AXEA8wIqMxIfMf8HBb27aUHMAh1A6wDDNbsoCxNEuhBMNZhnff/SlhRP8ZuG3bSO3tqcSvYNaMrbIL9soxOCnP4K98K6CvhH8Dt74R+jXc82oDXZ9Ot/C4pscOeh70K99W6Xp9AOSb8kKQ74pWEhOtJBZaWSy0slhoZbHQymKhlcVCK4sZLej7yvDvMXyv4MQKK3/aP+a9vK+vg6+Pr1uhnr7Ovv6+L75fvo++v77vhTz4nLj8lHLl82Zz6PPpc1vI84wYAA==" alt=""></button></div>
+    <div class="settings-head"><h2 class="settings-title" id="sourcesHeading">Мураджа • v3.5.0</h2><button id="sourcesClose" class="icon-btn settings-close" type="button" aria-label="Close source details"><img class="icon-img" src="data:image/webp;base64,UklGRtQAAABXRUJQVlA4TMgAAAAvX8AXEA8wIqMxIfMf8HBb27aUHMAh1A6wDDNbsoCxNEuhBMNZhnff/SlhRP8ZuG3bSO3tqcSvYNaMrbIL9soxOCnP4K98K6CvhH8Dt74R+jXc82oDXZ9Ot/C4pscOeh70K99W6Xp9AOSb8kKQ74pWEhOtJBZaWSy0slhoZbHQymKhlcVCK4sZLej7yvDvMXyv4MQKK3/aP+a9vK+vg6+Pr1uhnr7Ovv6+L75fvo++v77vhTz4nLj8lHLl82Zz6PPpc1vI84wYAA==" alt=""></button></div>
     <div class="source-body">
       <div class="source-section selector-offline"><h3>Offline storage</h3><p id="cacheStatus" aria-live="polite"></p><button id="downloadAll" type="button">Save full Qur’an for offline use</button><progress id="downloadProgress" max="1" value="0" aria-label="Offline download progress" hidden></progress><p id="downloadStatus" aria-live="polite">Surahs and pages you open are cached automatically.</p></div>
       <div class="source-section">
         <div class="source-kicker">Scope</div>
         <h3>Current release</h3><p>Hizb boundaries: <a href="https://tanzil.net/docs/quran_metadata" target="_blank" rel="noopener noreferrer">Tanzil metadata</a> (CC BY).</p>
-        <p>This release supports all 114 surahs and 6,236 ayat, arranged across 30 juz. Only the selected surah is loaded for practice; other surahs may be saved offline on demand.</p>
+        <p>This release supports all 114 surahs and 6,236 ayat, arranged across 30 juz. Open any surah to practice. Tap the page to hide the toolbar. Swipe right for the next page or left to go back.</p>
       </div>
       <div class="source-section">
         <div class="source-kicker">Arabic source</div>
@@ -100,32 +119,30 @@ html[data-theme="dark"] #bootStatus{color:#e9e8e2;background:#10151b}
         <h3>Saheeh International · Noor International Center</h3>
         <p>English meanings and verse-linked explanatory footnotes for all surahs are generated from QuranEnc english_saheeh (Noor International Center, v1.1.2). Translation content is displayed without modification.</p>
         <a href="https://quranenc.com/en/browse/english_saheeh" target="_blank" rel="noopener noreferrer">QuranEnc · english_saheeh · Browse</a>
+        <h3 lang="id">Kementerian Agama Republik Indonesia</h3>
+        <p id="editionInfo">Indonesian translation and notes from QuranEnc.com.</p>
+        <a href="https://quranenc.com/en/browse/indonesian_affairs" target="_blank" rel="noopener noreferrer">QuranEnc · indonesian_affairs · Browse</a>
       </div>
       <div class="source-section">
         <div class="source-kicker">Display</div>
         <h3>Arabic rendering</h3>
-        <p>Per-ayah mode uses KFGQPC Uthmanic Hafs v20. Mushaf mode uses the matching QPC V1 fonts, word glyphs, and 1405H page/line database from QUL. Fonts and data are hosted locally. Surah title frames are decorative recreations; body text uses the original page glyphs. Nearby surahs outside the selected practice range remain visible for context.</p>
+        <p>The reader uses the matching QPC V1 fonts, word glyphs, and 1405H page/line database from QUL. Fonts and data are hosted locally. Surah title frames are decorative recreations; body text uses the original page glyphs. Nearby surahs outside the selected practice range remain visible for context.</p>
       </div>
     </div>
   </section>
-  <section class="session" aria-label="Qur’an memorization practice">
+  <section class="session" aria-label="Qur’an memorization practice" hidden>
     <div class="content">
       <div class="context-meta" id="contextMeta"><span id="contextRef"></span><span id="surahSubline"></span></div>
-      <div id="contextText" class="arabic-stage arabic" lang="ar" dir="rtl" aria-label="Quranic verse text"></div>
       <div id="mushafStatus" class="mushaf-status" role="status" hidden></div>
-      <div id="mushafViewport" hidden><div id="mushafText" class="qpc-page" lang="ar" dir="rtl"></div></div>
+      <div id="mushafViewport" aria-label="Tap to toggle controls. Hold a visible ayah for options." hidden><div id="mushafText" class="qpc-page" lang="ar" dir="rtl"></div></div>
       <div id="mushafPage" hidden></div>
-      <div class="translation-row"><button id="meaningToggle" class="meaning-toggle" type="button" role="switch" aria-checked="false"><span>Translation</span><span class="toggle-status" id="meaningStatus">Off</span><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></button></div>
-      <div id="meaning" class="meaning" aria-label="English translation of the meanings" hidden></div>
-      <footer class="page-footer"><button id="sourcesToggle" type="button" class="version-button" aria-haspopup="dialog" aria-controls="sources" aria-expanded="false" title="Text and translation sources">Мураджа • v3.4.5</button></footer>
     </div>
   </section>
 </main>
 <nav class="actions" aria-label="Practice navigation">
   <button id="back" type="button" class="nav-btn" aria-label="Previous" title="Previous"><img class="icon-img" src="data:image/webp;base64,UklGRpABAABXRUJQVlA4TIMBAAAvX8AXECfCKJIkKdnzW+CNiEsD2vC9hw0GjSQpqtln0PD+NeK6iSTJkbLWO2EfiCNxyB/U22pcR7JtWmtdG0nc/FPRn/Vs++0Awc+jnC653PKD93qFKckqnnQohQnN58gHaWtLn/4vK78Sfw0gvqQIBAUEQeYPkXWN/hDYwQRB8SM1gCAQIQnJwrwnmvVpl4lnzyxso+dKyvp/31KhQHedOOmZpDV/QKZE+1T+/ei5rh6u7Z22bZPjPAWO3EhSpJ7pYVhmZmZmzv+/aemW2tOOFNF/gkmaLZ9BcOm6IJ8CcKfCDkOjdqlODWjE/PK4PX/Fa9SIxruvBLF8/tkspAti+XxysIVkluptpM4s3ltCCHLyD55kp8PjpiFSpgb9tmgn3gr9FSUJs1X8UFu/Mc5pFT7WPOEOwgkxnNSjr+WynT1nEm47k/uofcCDs8NXmZ/dI+CQyt4ROnex3g6Suei4YgkdvEUboyteaEuPRz5UgLZjt+S9Ebc/UwN0QAH3pY5A0AEA" alt=""></button>
-  <button id="shuffle" type="button" class="nav-btn random" aria-label="Random position" title="Random position"><img class="icon-img" src="data:image/webp;base64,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" alt=""></button>
-  <button id="clearAll" class="nav-btn" type="button" aria-label="Clear all and restart" title="Clear all" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
-  <button id="viewAll" class="nav-btn" type="button" aria-label="View all" aria-pressed="false" hidden></button>
+  <button id="clearAll" class="nav-btn" type="button" aria-label="Clear all and restart" title="Clear all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
+  <button id="viewAll" class="nav-btn" type="button" aria-label="View all" aria-pressed="false"></button>
   <button id="primary" type="button" class="nav-btn" aria-label="Next" title="Next"><img class="icon-img" src="data:image/webp;base64,UklGRmYBAABXRUJQVlA4TFoBAAAvX8AXEM/BqG0jQe6QWLjL8kDc896nKQ0HbSNJkktLZZc/vu8ubCNJitNrQijkQ+oEIVfmt2wjSXKyi9bmZ4BPvuSnLazXbIAgmyxd8Dh8XfxO0YAggCADAijC7TtaezTFU6AsdehBqgYQhB81TQUgKD9RxvawqaZ/aXQma3EyEUmcScWYqbpMGZWdBzt2G+9/3+lc84MjN5IUqWaaBpeZmZk3//+ypVMed6SI/jNs2zaSLfW7myAjICNUYY8HYfcBxRyLRWGLJ7OXsgtXvChci27cjmhR7/Ow1+qwInKfBuNejxhlN2G7RY1gFXW4eWZ9MOTEeyhS4sabUb02E83JutR+M04PnP9Y3CrNj+SOlLG4VN3Hh344h2b0WnSj3iuT/Ak+s+P0DCPkKnbNH7yK30vZDX9JOhf6Je1c6Ie8c6EBr8DzRTf5lJZdSi3gY+mJgLkK9DWCrFIB" alt=""></button>
 </nav>
 </body>

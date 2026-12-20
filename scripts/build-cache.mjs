@@ -1,4 +1,5 @@
-/** Build verified hash-addressed shell + Quran index without downloading data. */
+/** Build verified hash-addressed shell + Quran index with same-origin translation assets. */
+import {loadIndonesian} from './indonesian.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -32,6 +33,7 @@ for(const [path,hash] of mushafIndex.assets){
  quranAssets.push([path,hash]);
 }
 if(!index.juz.every((j,i)=>j.number===i+1&&j.items?.length))throw Error('Juz index invalid');
+const idEdition=await loadIndonesian(root,index.surahs);
 const build=join(pub,'assets/build');await rm(build,{recursive:true,force:true});await mkdir(build,{recursive:true});
 const emitted=[];
 async function emit(name,ext,bytes){
@@ -48,13 +50,17 @@ const indexUrl=await emit('quran-index','js',indexJs);
 const mushafIndexJs=await readFile(join(pub,'assets/mushaf-index.js'));
 if(JSON.stringify(JSON.parse(mushafIndexJs.toString().replace(/^export const MUSHAF_INDEX = /,'').replace(/;\s*$/,'')))!==JSON.stringify(mushafIndex))throw Error('Mushaf index module mismatch');
 const mushafIndexUrl=await emit('mushaf-index','js',mushafIndexJs);
+const readingUrl=await emit('reading','js',await readFile(join(pub,'assets/reading.js')));
+const idUrl=await emit('indonesian','json',JSON.stringify(idEdition));
 const mobileUrl=await emit('mobile','js',await readFile(join(pub,'assets/mobile.js')));
 const offlineUrl=await emit('offline','js',await readFile(join(pub,'assets/offline.js')));
 const mushafUrl=await emit('mushaf','js',await readFile(join(pub,'assets/mushaf.js')));
 const css=await readFile(join(pub,'assets/app.css'),'utf8');
 if(!css.includes('/assets/fonts/Hafs_20.woff2'))throw Error('Missing source self-hosted font URL');
 const cssUrl=await emit('app','css',css.replaceAll('/assets/fonts/Hafs_20.woff2',fontUrl));
-const js=await readFile(join(pub,'assets/app.js'),'utf8');
+const js=(await readFile(join(pub,'assets/app.js'),'utf8'))
+ .replace("from './reading.js'", "from '"+readingUrl+"'")
+ .replace('__INDONESIAN_PATH__',idUrl).replace('__INDONESIAN_VERSION__',idEdition.version);
 if(!js.includes("from './quran-index.js'"))throw Error('App source must import local Qur’an index');
 const jsUrl=await emit('app','js',js.replace("from './mobile.js'",`from '${mobileUrl}'`).replace("from './offline.js'",`from '${offlineUrl}'`).replace("from './quran-index.js'",`from '${indexUrl}'`).replace("from './mushaf-index.js'",`from '${mushafIndexUrl}'`).replace("from './mushaf.js'",`from '${mushafUrl}'`));
 const pagePath=join(pub,'index.html');
