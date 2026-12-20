@@ -13,32 +13,31 @@ test('ayah marker follows final word, and view all includes markers',()=>{
  r.visible.delete(10);assert.equal(shown.call(r,false,true,11),false);
  r.all=true;assert.equal(shown.call(r,false,true,11),true);
 });
-import {makeSteps,letterPrefixes} from '../public/assets/mushaf.js';
-import {restoredPosition,activity,readerGestures} from '../public/assets/reading.js';
-const index={pages:[{first:1,last:5}],verses:[[1,1,1,4,1,1]]};
-const config={surah:1,from:1,to:1,mode:'letter',dir:1};
-const verses=[['بِسْمِ ٱللَّهِ مُوسَىٰ']];
-test('letter prefixes retain marks and never manufacture a Qur’an word for a mismatched source',()=>{
- assert.deepEqual(letterPrefixes('بِسْمِ',1),[['بِ','بِسْ']]);
- assert.deepEqual(letterPrefixes('مُوسَىٰ',1),[['مُ','مُو','مُوسَ']]);
- assert.deepEqual(letterPrefixes('بِسْمِ',2),[]);
- assert.equal(makeSteps(index,config,[['بِسْمِ']]).length,3);
+import {makeSteps} from '../public/assets/mushaf.js';
+import {restoredPosition,activity,readerGestures,normalizeMode} from '../public/assets/reading.js';
+const index={pages:[{first:31,last:35}],verses:[[1,1,31,34,1,1]]};
+const config={surah:1,from:1,to:1,mode:'word',dir:1};
+test('one full word per step with the same QPC IDs throughout',()=>{
+ const steps=makeSteps(index,config);
+ assert.deepEqual(steps.map(s=>[s.lo,s.hi]),[[31,31],[32,32],[33,33]]);
+ assert.ok(steps.every(s=>!('partial' in s)));
 });
-test('step backwards, hide all, and resume preserve the unfinished letter and conceal its marker',()=>{
+test('step backwards, hide all, and resume keep whole-word progress',()=>{
  const r=Object.assign(Object.create(MushafReader.prototype),{index,visible:new Set(),active:false,render(){}});
- r.configure(config,verses);r.next();assert.equal(r.visible.size,0);
- r.restore(2,1);assert.equal(r.steps[1].partial,'بِسْ');assert.equal(r.visible.size,0);
- r.next();assert.deepEqual([...r.visible],[1]);r.back();assert.equal(r.visible.size,0);
- r.restore(r.steps.length-1,1);assert.equal(r.visible.has(3),false);r.next();assert.equal(r.visible.has(3),true);
- r.toggleAll();r.toggleAll();assert.equal(r.position,r.steps.length);
+ r.configure(config);r.next();assert.deepEqual([...r.visible],[31]);
+ r.restore(2,1);assert.deepEqual([...r.visible],[31,32]);
+ r.next();assert.deepEqual([...r.visible],[31,32,33]);r.back();assert.equal(r.visible.has(33),false);
+ r.toggleAll();r.toggleAll();assert.equal(r.position,2);assert.deepEqual([...r.visible],[31,32]);
 });
-test('migrate old word position without opening the rest of the ayah',()=>{
- const steps=makeSteps(index,config,verses);
+test('migrate v3.5 letter positions using the word ID, retain old word positions unchanged',()=>{
+ const steps=makeSteps(index,config);
+ assert.equal(normalizeMode('letter'),'word');assert.equal(normalizeMode('word'),'word');
  for(const n of [0,1,2,3]){
-  const pos=restoredPosition(steps,{mode:'word',display:'mushaf',page:1,ayah:1,mushafPosition:n});
-  assert.equal(steps.slice(0,pos).filter(t=>!t.partial).length,n);
-  if(n)assert.ok(!steps[pos-1].partial);
+  const old={mode:'word',display:'mushaf',page:1,ayah:1,mushafPosition:n};
+  assert.equal(restoredPosition(steps,old),n);
+  assert.equal(restoredPosition(steps,{...old,mode:'letter',lastWord:n?30+n:null,mushafPosition:n*15}),n);
  }
+ assert.equal(restoredPosition(steps,{mode:'letter',page:1,ayah:1,mushafPosition:3,lastWord:31}),1);
 });
 test('taps, holds, vertical scrolling, drags and page swipes are mutually exclusive',()=>{
  assert.equal(activity(1,1,50,false,false),'tap');

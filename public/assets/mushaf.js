@@ -1,31 +1,14 @@
-// QPC V1 uses one shaped glyph per word. Keep its exact printed advance.
-// A partial word uses the bundled Unicode Hafs face until the final letter.
-// If editions disagree on word boundaries, retain intact QPC words for that ayah.
-export function letterPrefixes(text,count){
- const words=(text||'').trim().split(/\s+/u).filter(w=>/[\u0621-\u063a\u0641-\u064a\u0671\u0670\u0672-\u06d3]/u.test(w));
- if(words.length!==count)return [];
- return words.map(word=>{
-  const parts=[];
-  let value='';
-  for(const c of word){
-   if(/[\u0621-\u063a\u0641-\u064a\u0671-\u06d3]/u.test(c)&&value&&/[\u0621-\u063a\u0641-\u064a\u0671-\u06d3]/u.test(value))parts.push(value);
-   value+=c;
-  }
-  return parts;
- });
-}
-export function makeSteps(index,{surah,from,to,mode,dir},verses=[]){
+// Each non-marker QPC glyph is a complete word, with a fixed printed advance.
+export function makeSteps(index,{surah,from,to,mode,dir}){
  const steps=[];
  for(const v of index.verses){
   if(v[0]!==surah||v[1]<from||v[1]>to)continue;
-  const partials=mode==='letter'?letterPrefixes(verses[v[1]-1]?.[0],v[3]-v[2]):[];
   for(let p=v[4];p<=v[5];p++){
    const page=index.pages[p-1],lo=Math.max(v[2],page.first),hi=Math.min(v[3]-1,page.last);
    if(lo>hi)continue;
    const size=mode==='verse'?hi-lo+1:mode==='phrase'?5:1;
    for(let id=lo;id<=hi;id+=size){
     const step={lo:id,hi:Math.min(hi,id+size-1),verse:v[1],page:p};
-    for(const partial of partials[id-v[2]]||[])steps.push({...step,partial});
     steps.push(step);
    }
   }
@@ -33,6 +16,31 @@ export function makeSteps(index,{surah,from,to,mode,dir},verses=[]){
  return dir===-1?steps.reverse():steps;
 }
 export function spreadPages(page){const right=page%2===1?page:page-1;return {right,left:right+1};}
+// Each band is limited to the revealed words of one ayah on one printed
+// line. Read coordinates in page units before modifying the DOM, so zoom,
+// the facing page and animations do not change their measurements.
+export function paintBands(root,words,cls){
+ const rows=[];
+ let group;
+ for(const word of words){
+  const line=word.parentElement,ref=word.dataset.surah+':'+word.dataset.ayah;
+  if(!group||line!==group.line||ref!==group.ref){
+   group={line,ref,first:word};rows.push(group);
+  }
+  group.last=word;
+ }
+ for(const g of rows){
+  g.x=g.last.offsetLeft;
+  g.width=g.first.offsetLeft+g.first.offsetWidth-g.x;
+ }
+ for(const strip of root.querySelectorAll('.'+cls))strip.remove();
+ for(const {line,x,width,ref} of rows){
+  if(width<=0)continue;
+  const strip=document.createElement('span');
+  strip.className=cls;strip.dataset.ref=ref;strip.setAttribute('aria-hidden','true');
+  strip.style.left=x+'px';strip.style.width=width+'px';line.prepend(strip);
+ }
+}
 export class MushafReader{
  constructor({index,viewport,page,footer,status,onChange,names,isBookmarked}){
   Object.assign(this,{index,viewport,node:page,footer,status,onChange,names,isBookmarked});
@@ -44,14 +52,14 @@ export class MushafReader{
   new ResizeObserver(()=>this.fit()).observe(viewport);
   window.addEventListener('resize',()=>this.fit(),{passive:true});window.visualViewport?.addEventListener('resize',()=>this.fit(),{passive:true});
  }
- configure(config,verses=[]){
+ configure(config){
   const key=JSON.stringify(config);if(key===this.key)return;
-  this.config={...config};this.key=key;this.steps=makeSteps(this.index,config,verses);this.reset(false);
+  this.config={...config};this.key=key;this.steps=makeSteps(this.index,config);this.reset(false);
  }
  reset(render=true){this.position=0;this.visible.clear();this.history=[];this.all=false;this.page=this.steps[0]?.page||1;this.savedPage=this.page;if(render&&this.active)this.render()}
  restore(position,page){
   this.reset(false);this.position=Math.max(0,Math.min(this.steps.length,Number.isInteger(position)?position:0));
-  for(const s of this.steps.slice(0,this.position)){this.history.push(this.page);if(!s.partial)for(let i=s.lo;i<=s.hi;i++)this.visible.add(i);this.page=s.page}
+  for(const s of this.steps.slice(0,this.position)){this.history.push(this.page);for(let i=s.lo;i<=s.hi;i++)this.visible.add(i);this.page=s.page}
   if(Number.isInteger(page)&&page>=this.firstPage&&page<=this.lastPage)this.page=page;
   this.savedPage=this.page;
  }
@@ -59,7 +67,7 @@ export class MushafReader{
   this.finishSlide();this.missingNeighbour=null;this.node.replaceChildren();this.companion.replaceChildren();
   delete this.node.dataset.page;delete this.companion.dataset.page;this.footer.replaceChildren();
   this.viewport.hidden=true;this.footer.hidden=true;this.status.hidden=true}else{this.viewport.hidden=false;this.footer.hidden=false}}
- next(){if(this.busy)return;if(this.all){if(this.page<this.lastPage){this.page++;this.render()}return}if(this.position>=this.steps.length)return;this.history.push(this.page);const s=this.steps[this.position++];if(!s.partial)for(let i=s.lo;i<=s.hi;i++)this.visible.add(i);this.page=s.page;this.render()}
+ next(){if(this.busy)return;if(this.all){if(this.page<this.lastPage){this.page++;this.render()}return}if(this.position>=this.steps.length)return;this.history.push(this.page);const s=this.steps[this.position++];for(let i=s.lo;i<=s.hi;i++)this.visible.add(i);this.page=s.page;this.render()}
  back(){if(this.busy)return;if(this.all){if(this.page>this.firstPage){this.page--;this.render()}return}if(!this.position)return;const s=this.steps[--this.position];for(let i=s.lo;i<=s.hi;i++)this.visible.delete(i);this.page=this.history.pop()??this.page;this.render()}
  toggleAll(){if(this.busy)return;if(!this.all){this.savedPage=this.page;this.all=true}else{this.all=false;this.page=this.savedPage}this.render()}
  get firstPage(){return Math.min(this.steps[0]?.page,this.steps.at(-1)?.page)}
@@ -116,11 +124,12 @@ export class MushafReader{
      line.classList.add('qpc-heading');
      const frame=document.createElement('span');frame.className='surah-frame';frame.setAttribute('aria-hidden','true');
      frame.innerHTML=surahFrame();
-     const name=document.createElement('span');name.className='surah-calligraphy';name.lang='ar';name.textContent='سُورَةُ '+this.names(l.surah);
+     const name=document.createElement('span');name.className='surah-calligraphy';name.lang='ar';name.textContent=surahLabel(l.surah,this.names(l.surah));
      line.append(frame,name);
     }else if(l.type==='basmallah'){
      line.classList.add('qpc-basmallah');
-     const text=document.createElement('span');text.className='basmalah-calligraphy';text.lang='ar';text.dir='rtl';text.textContent='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';line.append(text);
+     const text=document.createElement('span');text.className='basmalah-calligraphy';text.lang='ar';text.dir='rtl';text.setAttribute('role','img');text.setAttribute('aria-label','بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ');
+     text.innerHTML=basmalah();line.append(text);
     }else{
      line.classList.add('qpc-ayah');if(l.centered)line.classList.add('centered');
      line.style.fontFamily='"'+face.family+'"';line.style.fontSize=fontSize+'px';
@@ -128,7 +137,10 @@ export class MushafReader{
       const span=document.createElement('span'),[id,surah,ayah,word,glyph,width,marker]=w;
       span.className='qpc-word'+(marker?' qpc-marker':'');span.printed=w;
       span.dataset.word=id;span.dataset.surah=surah;span.dataset.ayah=ayah;
-      span.textContent=glyph;span.style.width=width*fontSize+'px';span.setAttribute('aria-hidden','true');
+      // The page font's marker is already framed. Replace its graphic, keeping
+      // its original advance, ID, ayah and reveal boundary.
+      if(marker)span.innerHTML=ayahMarker(ayah);else span.textContent=glyph;
+      span.style.width=width*fontSize+'px';span.setAttribute('aria-hidden','true');
       line.append(span);
      }
     }
@@ -136,17 +148,14 @@ export class MushafReader{
    }
    node.replaceChildren(fragment);node.dataset.page=String(page);
   }
-  const step=this.steps[this.position-1];
-  let previous='';
+  let previous='',repaint=!reuse||node===this.pendingMarks;
   for(const span of node.querySelectorAll('.qpc-word')){
-   const [id,surah,ayah,,glyph,,marker]=span.printed;
+   const [id,surah,ayah,,,,marker]=span.printed;
    const outside=surah!==this.config.surah||ayah<this.config.from||ayah>this.config.to;
    const shown=outside||this.all||(marker?this.visible.has(id-1):this.visible.has(id));
-   const partial=!shown&&!marker&&step?.lo===id?step.partial:null;
-   const visible=shown||!!partial,was=span.classList.contains('revealed');
-   if(span.textContent!==(partial||glyph))span.textContent=partial||glyph;
-   span.classList.toggle('partial',!!partial);
+   const visible=shown,was=span.classList.contains('revealed');
    if(was!==visible){
+    if(this.isBookmarked?.(surah,ayah))repaint=true;
     span.classList.toggle('revealed',visible);
     span.setAttribute('aria-hidden',String(!visible));
     span.classList.toggle('enter-word',reuse&&visible&&!marker&&!outside&&!this.all);
@@ -161,17 +170,22 @@ export class MushafReader{
    }else if(span.hasAttribute('tabindex')){
     for(const a of ['tabindex','role','aria-label','aria-haspopup'])span.removeAttribute(a);
    }
-   if(marker)span.classList.toggle('ayah-marked',!!this.isBookmarked?.(surah,ayah));
   }
+  if(repaint)this.markBookmarks(node);
  }
- markBookmarks(){
-  for(const node of [this.node,this.companion])for(const span of node.querySelectorAll('.qpc-marker')){
-   span.classList.toggle('ayah-marked',this.isBookmarked(+span.dataset.surah,+span.dataset.ayah));
+ markBookmarks(only){
+  for(const page of only?[only]:[this.node,this.companion]){
+   // In portrait the facing page has no layout. Repaint it when it is
+   // visible again, even if it reuses the same words after rotation.
+   if(page.hidden){this.pendingMarks=page;continue;}
+   if(this.pendingMarks===page)this.pendingMarks=null;
+   const words=[...page.querySelectorAll('.qpc-word.revealed')].filter(w=>this.isBookmarked?.(w.printed[1],w.printed[2]));
+   paintBands(page,words,'saved-wash');
   }
  }
  finishSlide(){
   if(!this.slide)return;
-  const slide=this.slide;this.slide=null;
+  const slide=this.slide;this.slide=null;clearTimeout(slide.timer);
   for(const anim of slide.animations)anim.cancel();
   slide.outgoing.remove();
  }
@@ -185,7 +199,10 @@ export class MushafReader{
    animations.push(n.animate([{transform:`translateX(${-dx}px) ${final}`},{transform:`translateX(0px) ${final}`}],options));
   }
   const slide=this.slide={outgoing,animations};
-  Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(this.slide===slide)this.finishSlide();});
+  const settle=()=>{if(this.slide===slide)this.finishSlide();};
+  // Backgrounding and rotating during a transition can suspend the timeline.
+  slide.timer=setTimeout(settle,options.duration+125);
+  Promise.allSettled(animations.map(a=>a.finished)).then(settle);
  }
  async render(){
   if(!this.active)return;
@@ -207,7 +224,10 @@ export class MushafReader{
    if(moving&&this.viewport.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     outgoing=document.createElement('div');outgoing.className='swipe-layer';outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
     for(const n of [this.node,this.companion])if(!n.hidden){
-     const copy=n.cloneNode(true);copy.removeAttribute('id');outgoing.append(copy);
+     // Move the previous rows as a unit. Never clone every glyph and SVG
+     // on every turn. Only whole page changes animate.
+     const copy=n.cloneNode(false);copy.removeAttribute('id');
+     copy.append(...n.children);delete n.dataset.page;outgoing.append(copy);
     }
    }
    this.drawPage(this.node,this.page,primary.data,primary.face);
@@ -257,12 +277,56 @@ export class MushafReader{
   }
  }
 }
-export function bookIcon(right){return `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 2h36v24H2zM20 2v24M4 2v24M6 2v24M34 2v24M36 2v24" fill="none" stroke="currentColor"/><path d="${right?'M21 3h12v22H21z':'M7 3h12v22H7z'}" fill="currentColor"/></svg>`}
-export function eyeIcon(all){return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${all?'<path d="m3 3 18 18"/>':''}</svg>`}
+export function bookIcon(right){
+ return `<span aria-hidden="true" class="glyph i-book ${right?'book-right':'book-left'}"></span>`;
+}
 
-// Resolution-independent ornament; no painted background or raster color inversion.
+// Use the same local Hafs digits as the text in the Arabic disclosure.
+// Preserve the single roundel, and size to its inner diameter (66/100).
+const markerCache=[];
+export function ayahMarker(n){
+ if(!Number.isInteger(n)||n<1||n>286)throw Error('Invalid ayah marker');
+ if(markerCache[n])return markerCache[n];
+ const digits=String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+ const size=[0,125,106,78][digits.length];
+ const baseline=(50+size*.133).toFixed(1);
+ return markerCache[n]=`<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#roundel"/><text class="ayah-number" x="50" y="${baseline}" text-anchor="middle" direction="ltr" font-size="${size}" fill="currentColor">${digits}</text></svg>`;
+}
+
+// Display titles only. Never change the page glyphs or canonical surah data.
+const vocalised=(
+ 'الفَاتِحَة البَقَرَة آلِ_عِمْرَان النِّسَاء المَائِدَة الأَنْعَام الأَعْرَاف الأَنْفَال التَّوْبَة يُونُس هُود يُوسُف الرَّعْد إِبْرَاهِيم الحِجْر النَّحْل الإِسْرَاء الكَهْف مَرْيَم طه '+
+ 'الأَنْبِيَاء الحَجّ المُؤْمِنُون النُّور الفُرْقَان الشُّعَرَاء النَّمْل القَصَص العَنْكَبُوت الرُّوم لُقْمَان السَّجْدَة الأَحْزَاب سَبَأ فَاطِر يس الصَّافَّات ص الزُّمَر غَافِر '+
+ 'فُصِّلَت الشُّورَى الزُّخْرُف الدُّخَان الجَاثِيَة الأَحْقَاف مُحَمَّد الفَتْح الحُجُرَات ق الذَّارِيَات الطُّور النَّجْم القَمَر الرَّحْمَٰن الوَاقِعَة الحَدِيد المُجَادِلَة الحَشْر المُمْتَحَنَة '+
+ 'الصَّفّ الجُمُعَة المُنَافِقُون التَّغَابُن الطَّلَاق التَّحْرِيم المُلْك القَلَم الحَاقَّة المَعَارِج نُوح الجِنّ المُزَّمِّل المُدَّثِّر القِيَامَة الإِنْسَان المُرْسَلَات النَّبَأ النَّازِعَات عَبَسَ '+
+ 'التَّكْوِير الانْفِطَار المُطَفِّفِين الانْشِقَاق البُرُوج الطَّارِق الأَعْلَى الغَاشِيَة الفَجْر البَلَد الشَّمْس اللَّيْل الضُّحَى الشَّرْح التِّين العَلَق القَدْر البَيِّنَة الزَّلْزَلَة العَادِيَات '+
+ 'القَارِعَة التَّكَاثُر العَصْر الهُمَزَة الفِيل قُرَيْش المَاعُون الكَوْثَر الكَافِرُون النَّصْر المَسَد الإِخْلَاص الفَلَق النَّاس'
+).split(' ').map(v=>v.replace('_',' '));
+export function surahLabel(id,name){
+ const title=vocalised[id-1];
+ const plain=s=>s.normalize('NFD').replace(/\p{M}/gu,'');
+ const label=title&&plain(title)===plain(name)?title:name;
+ return 'سُورَةُ '+label.replace(/آ/g,'آ');
+}
+
+// Inject the supplied local calligraphy at build time. An unbuilt development
+// copy still works with the self-hosted Hafs font.
+const basmalahArt=null; // build:basmalah
+export function basmalah(){
+ if(basmalahArt){
+  const {viewBox,paths}=basmalahArt;
+  return `<svg viewBox="${viewBox}" fill="currentColor" aria-hidden="true">${paths.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+ }
+ return '<svg viewBox="0 0 392 70" aria-hidden="true" fill="currentColor"><text class="basmalah-type" x="196" y="46" text-anchor="middle" direction="rtl" textLength="380" lengthAdjust="spacingAndGlyphs">بِسْـــــــمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</text></svg>';
+}
+
+// Mirrored leaf scrolls, inked lozenges and an unpainted central cartouche.
+let frameSvg;
 export function surahFrame(){
- const flower=(x,y)=>`<g transform="translate(${x} ${y})">${Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45})" d="M0 0C-11-9-7-19 0-23C7-19 11-9 0 0Z"/>`).join('')}<circle r="4"/></g>`;
- const wing=`<path d="M12 12H122Q104 32 122 52H12Z M18 18Q48 8 68 32Q88 56 114 46 M18 46Q48 56 68 32Q88 8 114 18"/>${flower(42,32)}${flower(94,32)}`;
- return `<svg viewBox="0 0 640 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path stroke-width="2" d="M2 2H638V62H2Z"/><path d="M7 7H633V57H7Z"/><g>${wing}</g><g transform="translate(640 0) scale(-1 1)">${wing}</g><path d="M145 8H495Q511 8 511 24V40Q511 56 495 56H145Q129 56 129 40V24Q129 8 145 8Z"/><path d="M150 12H490M150 52H490"/></svg>`;
+ if(frameSvg)return frameSvg;
+ const rosette=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r})">${Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45})" d="M0-4Q-7-12 0-20Q7-12 0-4Z"/>`).join('')}<circle r="4" fill="currentColor"/></g>`;
+ const run=Array.from({length:11},(_,i)=>`<path transform="translate(${i*12+10} 8)" d="M0 2L5 0 10 2 5 4Z"/>`).join('');
+ const top=`<path d="M7 32V7H170L163 14H141Q138 23 129 23Q121 23 120 32M12 32Q12 18 28 18C46 18 46 38 31 31C22 27 30 20 34 24M42 31Q67-5 83 29Q91 41 101 27Q106 20 115 25M57 14Q75 15 70 28Q68 32 65 28"/>${run}<path fill="currentColor" d="M16 14Q24 13 27 16Q22 16 15 23ZM38 16Q47 16 49 20Q48 24 44 24ZM76 17Q90 15 88 27Q85 20 76 17M111 15Q117 21 125 17Q122 21 113 22Z"/>`;
+ const half=`${top}<g transform="translate(0 64) scale(1 -1)">${top}</g>${rosette(55,32,.72)}${rosette(100,32,.96)}<path stroke-width="1.65" d="M320 8H180C166 8 171 17 155 17H144Q142 24 133 26L127 32 133 38Q142 40 144 47H155C171 47 166 56 180 56H320"/><path class="gild" fill="currentColor" d="M136 32L145 27 158 32 145 37ZM170 32L175 29 180 32 175 35Z"/>`;
+ return frameSvg=`<svg viewBox="0 0 640 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.6" d="M2 2H638V62H2Z"/><path d="M6 6H634V58H6Z"/>${half}<g transform="translate(640 0) scale(-1 1)">${half}</g></svg>`;
 }

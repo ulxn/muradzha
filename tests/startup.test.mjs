@@ -18,7 +18,7 @@ test('cold document conceals legacy controls before module execution',()=>{
  assert.match(html,/id="surahLabel"><\/span>/);assert.match(html,/id="contextRef"><\/span>/);
 });
 test('saved theme applies before rendering; ready releases only after queued restoration',()=>{
- assert.equal(boot('paper').root.dataset.theme,'paper');const b=boot('dark');assert.equal(b.root.dataset.theme,'dark');
+ assert.equal(boot('paper').root.dataset.quranTheme,'paper');assert.equal(boot('paper').root.dataset.theme,'light');const b=boot('dark');assert.equal(b.root.dataset.theme,'dark');
  b.env.window.finishMuradzhaBoot();assert.equal(b.root.dataset.boot,'loading');
  [...b.tasks.values()].find(t=>t.ms===0).fn();
  assert.equal(b.root.dataset.boot,undefined);assert.equal(b.nodes.bootStatus.hidden,true);

@@ -1,4 +1,5 @@
 /** Build verified hash-addressed shell + Quran index with same-origin translation assets. */
+import {basmalahArt} from './basmalah.mjs';
 import {loadIndonesian} from './indonesian.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -54,10 +55,14 @@ const readingUrl=await emit('reading','js',await readFile(join(pub,'assets/readi
 const idUrl=await emit('indonesian','json',JSON.stringify(idEdition));
 const mobileUrl=await emit('mobile','js',await readFile(join(pub,'assets/mobile.js')));
 const offlineUrl=await emit('offline','js',await readFile(join(pub,'assets/offline.js')));
-const mushafUrl=await emit('mushaf','js',await readFile(join(pub,'assets/mushaf.js')));
+const mushafSource=await readFile(join(pub,'assets/mushaf.js'),'utf8');
+if(!mushafSource.includes('const basmalahArt=null;'))throw Error('Missing calligraphy slot');
+const mushafUrl=await emit('mushaf','js',mushafSource.replace('const basmalahArt=null;','const basmalahArt='+JSON.stringify(basmalahArt)+';'));
+const controls='/assets/icons/controls.webp';
+const controlUrl=await emit('controls','webp',await readFile(join(pub,controls)));
 const css=await readFile(join(pub,'assets/app.css'),'utf8');
 if(!css.includes('/assets/fonts/Hafs_20.woff2'))throw Error('Missing source self-hosted font URL');
-const cssUrl=await emit('app','css',css.replaceAll('/assets/fonts/Hafs_20.woff2',fontUrl));
+const cssUrl=await emit('app','css',css.replaceAll('/assets/fonts/Hafs_20.woff2',fontUrl).replaceAll(controls,controlUrl));
 const js=(await readFile(join(pub,'assets/app.js'),'utf8'))
  .replace("from './reading.js'", "from '"+readingUrl+"'")
  .replace('__INDONESIAN_PATH__',idUrl).replace('__INDONESIAN_VERSION__',idEdition.version);
@@ -74,9 +79,9 @@ const replacements=[
 ];
 for(const [re,val] of replacements){if(!re.test(html))throw Error('Missing build reference '+re);html=html.replace(re,val)}
 await writeFile(pagePath,html);
-const error=join(pub,'404.html');await writeFile(error,(await readFile(error,'utf8')).replace(/Мураджа • v\d+\.\d+\.\d+/g,'Мураджа • v'+version));
+const error=join(pub,'404.html');await writeFile(error,(await readFile(error,'utf8')).replace(/\/assets\/(?:icons\/controls|build\/controls-[0-9a-f]+)\.webp/g,controlUrl).replace(/Мураджа • v\d+\.\d+\.\d+/g,'Мураджа • v'+version));
 const manifest=await readFile(join(pub,'manifest.webmanifest'));
-const icons=await Promise.all(['/assets/icons/app-192.png','/assets/icons/app-512.png','/assets/icons/revelation.png'].map(async p=>[p,digest(await readFile(join(pub,p.slice(1))))]));
+const icons=await Promise.all(['/assets/icons/app-192.png','/assets/icons/app-512.png'].map(async p=>[p,digest(await readFile(join(pub,p.slice(1))))]));
 // Default Al-Qalam is part of shell; other 113 surahs are fetched/cached on demand.
 const defaultSurah=index.surahs[67];
 const shell=[['/',digest(html)],...emitted,[defaultSurah.path,defaultSurah.hash],...icons,['/manifest.webmanifest',digest(manifest)]];

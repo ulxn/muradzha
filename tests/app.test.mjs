@@ -7,10 +7,16 @@ import {MUSHAF_INDEX as index} from '../public/assets/mushaf-index.js';
 import vm from 'node:vm';
 const js=readFileSync('public/assets/app.js','utf8'),html=readFileSync('public/index.html','utf8');
 const lookup=buildLookup(index);
-test('mushaf-only settings have paper, language and practice controls and no translation row',()=>{
+test('independent palettes and practice settings, translation choices only on a held ayah',()=>{
  assert.deepEqual([...html.matchAll(/data-mode="(.*?)"/g)].map(m=>m[1]),modes);
- assert.deepEqual([...html.matchAll(/data-language="(.*?)"/g)].map(m=>m[1]),['en','id','both']);
- assert.deepEqual([...html.matchAll(/data-appearance="(.*?)"/g)].map(m=>m[1]),['light','paper','dark']);
+ const panel=html.slice(html.indexOf('id="ayahSheet"'),html.indexOf('id="settingsBackdrop"'));
+ const settings=html.slice(html.indexOf('id="settings"'),html.indexOf('id="sourcesBackdrop"'));
+ assert.deepEqual([...panel.matchAll(/type="checkbox" value="(.*?)"/g)].map(m=>m[1]),['en','id']);
+ assert.doesNotMatch(settings,/checkbox|data-language|translation language/i);
+ assert.match(panel,/Kementerian Agama Republik Indonesia/);assert.match(panel,/Saheeh International · Noor International Center/);
+ assert.match(panel,/id="arabicDisclosure"/);assert.doesNotMatch(html,/id="theme"|data-mode="letter"/);
+ assert.deepEqual([...settings.matchAll(/data-appearance="(.*?)"/g)].map(m=>m[1]),['system','light','dark']);
+ assert.deepEqual([...settings.matchAll(/data-page-theme="(.*?)"/g)].map(m=>m[1]),['light','paper','dark']);
  assert.doesNotMatch(html,/meaningToggle|translation-row|id="shuffle"|data-display="ayah"/);
  assert.match(html,/id="ayahSheet"/);assert.ok(js.includes("readStored('al-qalam-murojaah-v1')"));
  assert.ok(!js.includes("localStorage.setItem('al-qalam-murojaah-v1'"));

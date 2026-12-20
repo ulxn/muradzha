@@ -10,7 +10,6 @@
 <script src="/assets/404.js"></script>
 <style>
   :root{color-scheme:light;--bg:#f7f6f3;--paper:#fffefa;--text:#212834;--muted:#68717e;--line:#dedfdd;--accent:#2c465e;--button-text:#fff;--wash:#eeeae3;--soft:#f1f1ed;--shadow:0 20px 65px #151e2812}
-  html[data-theme="paper"]{--bg:#fff4cd;--paper:#fff4cd;--text:#1c1914;--muted:#585042;--line:#d5c89f}
   html[data-theme="dark"]{color-scheme:dark;--bg:#10151b;--paper:#1b222b;--text:#e9e8e2;--muted:#a9b0ba;--line:#3c4550;--accent:#d5d1c5;--button-text:#111920;--wash:#242d37;--soft:#242d37;--shadow:0 24px 70px #0004}
   @media(prefers-color-scheme:dark){html:not([data-theme]){color-scheme:dark;--bg:#10151b;--paper:#1b222b;--text:#e9e8e2;--muted:#a9b0ba;--line:#3c4550;--accent:#d5d1c5;--button-text:#111920;--wash:#242d37;--soft:#242d37;--shadow:0 24px 70px #0004}}
   *,*::before,*::after{box-sizing:border-box}
@@ -41,7 +40,7 @@
   .return{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:48px;margin-top:29px;padding:0 17px 0 20px;border:1px solid var(--accent);border-radius:11px;background:var(--accent);color:var(--button-text);font-size:13px;font-weight:650;letter-spacing:.01em;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s;animation:rise .6s .36s backwards}
   .return .arrow{font-size:20px;font-weight:400;line-height:1;transition:transform .2s}
   .return:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0002}
-  .return:hover .arrow{transform:translateX(3px)}
+  .return:hover .arrow{transform:translateX(-3px)}
   .return:active{transform:translateY(0);box-shadow:none}
   footer{padding-top:0;text-align:center;font-size:11px;letter-spacing:.07em;color:var(--muted)}
   @keyframes digit-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -64,9 +63,9 @@
     <p class="eyebrow">Page not found</p>
     <h1 id="lost-title">A pause between pages.</h1>
     <p class="description">This address leads nowhere, but your murāja'ah is only a step away.</p>
-    <a class="return" href="/">Return to Мураджа <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="return" href="/">Return to Мураджа <span class="arrow" aria-hidden="true"></span></a>
   </section>
-  <footer>Мураджа • v3.5.0</footer>
+  <footer>Мураджа • v3.6.1</footer>
 </main>
 </body>
 </html>

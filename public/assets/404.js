@@ -1,2 +1,18 @@
-// Apply the same saved theme as the main Мураджа app without loading app.js.
-(()=>{let value;try{value=localStorage.getItem('al-qalam-theme')}catch{}const dark=value==='dark'||(value!=='light'&&value!=='paper'&&!!window.matchMedia?.('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':value==='paper'?'paper':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#10151b':value==='paper'?'#fff4cd':'#f7f6f3';})();
+// Use the app palette on error pages, independent of the mushaf.
+(() => {
+  let choice;
+  try {
+    choice = localStorage.getItem('al-qalam-theme');
+    choice = JSON.parse(localStorage.getItem('muradzha-config-v1') || '{}')?.appTheme || choice;
+  } catch {}
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') :
+      choice === 'light' || choice === 'paper' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content =
+      theme === 'dark' ? '#10151b' : '#f7f6f3';
+  }
+  apply();
+  if (choice === 'system') media.addEventListener('change', apply);
+})();

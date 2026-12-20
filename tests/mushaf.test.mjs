@@ -34,7 +34,9 @@ test('busy page load blocks repeated navigation; toggling display does not reset
  const r=reader();r.next();r.busy=true;r.next();r.back();r.toggleAll();assert.equal(r.position,1);assert.equal(r.all,false);
  r.busy=false;r.configure(config(68));assert.equal(r.position,1);
 });
-test('book icon fill follows requested reversal',()=>{assert.ok(bookIcon(true).includes('M21 3h12'));assert.ok(bookIcon(false).includes('M7 3h12'))});
+test('the book asset emphasizes the matching side without a border',()=>{
+ assert.match(bookIcon(true),/i-book book-right/);assert.match(bookIcon(false),/i-book book-left/);
+});
 test('resume reconstructs exact visible words and previous-page history',()=>{
  for(const mode of ['verse','phrase','word']){
   const original=reader();original.configure(config(68,mode));
